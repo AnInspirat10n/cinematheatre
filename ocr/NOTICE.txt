@@ -1,0 +1,7 @@
+Tesseract.js 5.1.1 and Tesseract.js-core 5.1.1, Apache License 2.0
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+
+English and Russian best_int trained data, @tesseract.js-data packages 1.0.0, Apache License 2.0
+https://github.com/naptha/tessdata
+https://github.com/tesseract-ocr/tessdata_best

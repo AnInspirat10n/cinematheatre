@@ -71,6 +71,12 @@ header.top {
   background: var(--bg-2); display: grid; place-items: center; font-size: 20px; line-height: 1;
 }
 .icon-btn.primary { background: var(--velvet); border-color: var(--velvet); color: #fff; }
+/* узкий телефон: поиск отдельной строкой под логотипом и кнопками (24.10: при четырёх кнопках поле сжималось до буквы) */
+@media (max-width: 480px) {
+  .top .row { flex-wrap: wrap; height: auto; padding: 8px 0; row-gap: 8px; }
+  .top .brand { flex: 1; }
+  .top .search { order: 5; flex-basis: 100%; }
+}
 .shelves { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; }
 .shelves::-webkit-scrollbar { display: none; }
 .shelf-btn {
@@ -140,13 +146,15 @@ header.top {
   width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-poster); background: var(--bg-3);
   overflow: hidden; position: relative; display: block;
 }
-.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* картинка поверх заглушки: заглушка .ph абсолютная и без этого перекрывала постер (24.10) */
+/* HIDDEN: .poster img { width: 100%; height: 100%; object-fit: cover; display: block; } */
+.poster img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster .ph {
   position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 8px;
   background: linear-gradient(160deg, var(--velvet), #3a0f18); color: #f6e9ec; font-weight: 600; font-size: 13px; line-height: 1.2;
 }
 .poster .mark {
-  position: absolute; left: 6px; top: 6px; background: rgba(20, 12, 16, .82); color: var(--brass);
+  position: absolute; z-index: 2; left: 6px; top: 6px; background: rgba(20, 12, 16, .82); color: var(--brass);
   border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700;
 }
 .tile .t { margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -195,6 +203,18 @@ dialog::backdrop { background: rgba(10, 5, 8, .65); }
 .cand h4 { margin: 0; font-size: 15px; }
 .cand .m { font-size: 13px; color: var(--muted); }
 .cand .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.capture { margin: 22px 0; padding: clamp(18px, 4vw, 36px); border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(140deg, var(--bg-2), var(--bg-3)); }
+[hidden] { display: none !important; }
+.capture h1 { margin-bottom: 8px; }
+.capture p { margin: 0 0 18px; color: var(--muted); }
+.capture .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#addForm { display: block; }
+.capture-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+#addInput { min-height: 112px; }
+.cand-group { margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-ui); overflow-wrap: anywhere; }
+.cand-group h3 { margin: 0; font-size: 15px; }
+.cand .links { margin-top: 6px; }
+.cand .links a { padding: 2px 8px; }
 .cand .act .btn { padding: 6px 10px; font-size: 14px; }
 .settings label { display: block; margin-top: 14px; font-size: 13px; color: var(--muted); }
 .settings input { width: 100%; margin-top: 6px; display: block; }
@@ -224,6 +244,15 @@ dialog::backdrop { background: rgba(10, 5, 8, .65); }
 
 <main class="wrap" id="main">
   <div id="banner"></div>
+  <section id="captureHome" class="capture" aria-labelledby="captureTitle">
+    <h1 class="ask" id="captureTitle">Добавить фильм или сериал</h1>
+    <p>Вставь рекомендации или выбери скриншот. Проверь совпадения и выбери, что сохранить.</p>
+    <div class="actions">
+      <button class="btn primary" data-capture="text">Вставить текст или ссылку</button>
+      <button class="btn" data-capture="image">Выбрать скриншот</button>
+    </div>
+    <p id="draftHint" class="hint" hidden style="margin:10px 0 0">Есть черновик на этом устройстве</p>
+  </section>
   <section id="pickerSec" class="picker" hidden>
     <h1 class="ask">Сколько у тебя времени?</h1>
     <div class="time-row" id="timeRow"></div>
@@ -234,7 +263,7 @@ dialog::backdrop { background: rgba(10, 5, 8, .65); }
     </div>
     <div id="hero"></div>
   </section>
-  <div class="grid-head"><h3 id="gridTitle"></h3><span class="sort" id="gridSort"></span></div>
+  <div class="grid-head" id="catalogHead"><h3 id="gridTitle"></h3><span class="sort" id="gridSort"></span></div>
   <div class="grid" id="grid"></div>
   <button class="btn more" id="moreBtn" hidden>Показать ещё</button>
 </main>
@@ -243,14 +272,29 @@ dialog::backdrop { background: rgba(10, 5, 8, .65); }
 <dialog id="addDlg" aria-labelledby="addTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="addTitle">Добавить</h2><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <!-- HIDDEN: добавление одного названия или ссылки
     <form class="input-row" id="addForm">
       <label class="sr" for="addInput">Ссылка или название</label>
       <input id="addInput" placeholder="Ссылка Кинопоиска, IMDb или название" autocomplete="off">
       <button class="btn primary" type="submit">Найти</button>
     </form>
     <p class="hint">Можно вставить текст «Поделиться» из приложения Кинопоиска целиком.</p>
+    -->
+    <form id="addForm">
+      <label class="sr" for="addInput">Названия, ссылки или текст рекомендации</label>
+      <textarea class="note" id="addInput" placeholder="Названия, ссылки или текст рекомендации"></textarea>
+      <div class="capture-tools">
+        <button class="btn primary" type="submit">Проверить упоминания</button>
+        <button class="btn" type="button" id="chooseScreenshot">Скриншот</button>
+        <button class="btn" type="button" id="retryOcr" hidden>Распознать ещё раз</button>
+        <button class="btn" type="button" id="clearDraft">Очистить черновик</button>
+      </div>
+      <input id="screenshotInput" type="file" accept="image/*" hidden>
+    </form>
+    <p class="hint">Для точного поиска оставь по одному названию на строку. Можно дописать год.</p>
+    <div class="msg" id="ocrMsg" role="status"></div>
     <div class="msg" id="addMsg" role="status"></div>
-    <ul class="cands" id="cands"></ul>
+    <div id="cands"></div>
   </div>
 </dialog>
 <dialog id="setDlg" aria-labelledby="setTitle">
@@ -265,30 +309,34 @@ dialog::backdrop { background: rgba(10, 5, 8, .65); }
     </div>
     <div class="msg" id="setMsg" role="status"></div>
     <p class="hint" id="setInfo"></p>
+    <div class="filters"><span class="hint" style="margin:0">Версия приложения: <span id="appVer"></span></span><button class="btn" id="updCheck">Проверить обновления</button></div>
+    <div class="msg" id="updMsg" role="status"></div>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="capture.js"></script>
 <script>
 'use strict';
 /* ---------- хранение на устройстве ---------- */
 const store = {
   get(k, d) { try { const v = localStorage.getItem('ct.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('ct.' + k, JSON.stringify(v)); } catch (e) {} },
+  set(k, v) { try { localStorage.setItem('ct.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
 };
 
 /* ---------- связь с таблицей ---------- */
+const APP_VERSION = '2026.12.09-1';   // меняется вместе с version.json и sw.js
 const params = new URLSearchParams(location.search);
 const DEMO_URL = params.get('demo');                  // локальный предпросмотр: ?demo=путь_к_catalog.json
 const settings = Object.assign({ url: '', token: '' }, store.get('settings', {}));
 
 async function api(action, body = {}) {
   if (DEMO_URL) return demoApi(action, body);
-  if (!settings.url || !settings.token) throw new Error('Укажи адрес и токен в настройках');
+  if (!settings.url || !settings.token) throw Object.assign(new Error('Укажи адрес и токен в настройках'), { offline: true });
   let res;
   try {
     res = await fetch(settings.url, { method: 'POST', body: JSON.stringify(Object.assign({ token: settings.token, action }, body)) });
-  } catch (e) { throw new Error('Нет связи с таблицей. Проверь интернет'); }
+  } catch (e) { throw Object.assign(new Error('Нет связи с таблицей. Проверь интернет'), { offline: true }); }
   let data;
   try { data = await res.json(); } catch (e) { throw new Error('Таблица ответила не JSON — проверь адрес веб-приложения'); }
   if (!data.ok) throw new Error(data.error || 'Ошибка таблицы');
@@ -327,6 +375,7 @@ async function demoApi(action, body) {
 let rows = store.get('rows', []);
 let syncedAt = store.get('syncedAt', '');
 const SHELVES = [
+  { id: 'add', name: 'Добавить' },
   { id: 'pick', name: 'Что посмотреть' },
   { id: 'want', name: 'Хочу' },
   { id: 'watching', name: 'Смотрю' },
@@ -341,7 +390,9 @@ const TIMES = [
   { id: '155', big: '2,5 ч', small: 'до 155 мин', max: 155 },
   { id: '50', big: 'Серия', small: 'до 50 мин', max: 50 },
 ];
-const ui = Object.assign({ shelf: 'pick', time: 'any', type: 'all', genre: '', pick: '' }, store.get('ui', {}));
+// HIDDEN: запуск на последней открытой полке
+// const ui = Object.assign({ shelf: 'pick', time: 'any', type: 'all', genre: '', pick: '' }, store.get('ui', {}));
+const ui = Object.assign({ time: 'any', type: 'all', genre: '', pick: '' }, store.get('ui', {}), { shelf: 'add' });
 let shown = 60;
 
 const $ = id => document.getElementById(id);
@@ -360,15 +411,50 @@ function fmtRuntime(r) {
   return isSeries(r) ? 'серия ' + t.trim() : t.trim();
 }
 function years(r) { return r.year ? (isSeries(r) && r.end_year && r.end_year !== r.year ? r.year + '–' + r.end_year : isSeries(r) && !r.end_year ? r.year + '–…' : r.year) : ''; }
+/* HIDDEN: постер из одного URL
 function posterUrl(r, w) {
   const u = r.poster || '';
   if (/m\.media-amazon\.com/.test(u)) return u.replace(/\._V1_.*?\.jpg$/, '._V1_QL75_UX' + (w || 300) + '_.jpg');
   return u;
 }
-function posterHtml(r, w, mark) {
+function posterHtml(r, mark) {
   const u = posterUrl(r, w);
   const ph = '<span class="ph">' + esc(titleOf(r)) + '</span>';
   const img = u ? '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '" onerror="this.remove()">' : '';
+  return '<span class="poster">' + ph + img + (mark ? '<span class="mark">' + esc(mark) + '</span>' : '') + '</span>';
+}
+
+*/
+// Постер: IMDb (уменьшенный) → CDN Кинопоиска по kp_id → заглушка с названием.
+// image.openmoviedb.com (постеры ПоискКино) из России не открывается (24.10) — не используем.
+const kpPoster = id => 'https://st.kp.yandex.net/images/film_iphone/iphone360_' + id + '.jpg';
+function posterSrcs(r) {
+  // HIDDEN: только уменьшенная копия IMDb или запасной CDN.
+  // const u = r.poster || '', out = [];
+  const u = /^https:\/\//i.test(r.poster || '') ? r.poster : '', out = [];
+  // if (/m\.media-amazon\.com/.test(u)) out.push(u.replace(/\._V1_.*?\.jpg$/, '._V1_QL75_UX' + (w || 300) + '_.jpg'));
+  // else if (u && !/openmoviedb\.com/.test(u)) out.push(u);
+  // if (r.kp_id) out.push(kpPoster(r.kp_id));
+  if (/^https:\/\/m\.media-amazon\.com\//i.test(u)) {
+    out.push(u.replace(/\._V1_.*?\.jpg$/i, '._V1_QL75_UX300_.jpg'), u);
+  } else if (u && !/openmoviedb\.com/i.test(u)) {
+    out.push(u);
+  }
+  if (/^\d+$/.test(r.kp_id || '')) {
+    out.push(kpPoster(r.kp_id), 'https://st.kp.yandex.net/images/film_big/' + r.kp_id + '.jpg');
+  }
+  return Array.from(new Set(out));
+}
+function imgFail(img) {
+  const next = (img.dataset.alt || '').split('|').filter(Boolean);
+  if (!next.length) { img.remove(); return; }
+  img.dataset.alt = next.slice(1).join('|');
+  img.src = next[0];
+}
+function posterHtml(r, mark) {
+  const srcs = posterSrcs(r);
+  const ph = '<span class="ph">' + esc(titleOf(r)) + '</span>';
+  const img = srcs.length ? '<img referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" src="' + esc(srcs[0]) + '" data-alt="' + esc(srcs.slice(1).join('|')) + '" onerror="imgFail(this)">' : '';
   return '<span class="poster">' + ph + img + (mark ? '<span class="mark">' + esc(mark) + '</span>' : '') + '</span>';
 }
 
@@ -407,7 +493,7 @@ const SORT_NOTE = { pick: 'по рейтингу', want: 'по рейтингу'
 /* ---------- отрисовка ---------- */
 function renderShelves() {
   $('shelves').innerHTML = SHELVES.map(s => '<button class="shelf-btn" data-shelf="' + s.id + '" aria-pressed="' + (ui.shelf === s.id) + '">' +
-    esc(s.name) + '<span class="n">' + shelfRows(s.id).length + '</span></button>').join('');
+    esc(s.name) + (s.id === 'add' ? '' : '<span class="n">' + shelfRows(s.id).length + '</span>') + '</button>').join('');
 }
 function renderPicker() {
   const sec = $('pickerSec');
@@ -434,7 +520,7 @@ function randomPick(pool, avoid) {
 function heroHtml(r, n) {
   const facts = [TYPE[r.type], years(r), fmtRuntime(r)].filter(Boolean).map(f => '<span>' + esc(f) + '</span>').join('');
   const rt = [r.imdb_rating && 'IMDb ' + r.imdb_rating, r.kp_rating && 'КП ' + r.kp_rating].filter(Boolean).join('   ');
-  return '<div class="hero">' + '<button class="tile" data-open="' + esc(r.key) + '" aria-label="Открыть «' + esc(titleOf(r)) + '»">' + posterHtml(r, 440) + '</button>' +
+  return '<div class="hero">' + '<button class="tile" data-open="' + esc(r.key) + '" aria-label="Открыть «' + esc(titleOf(r)) + '»">' + posterHtml(r) + '</button>' +
     '<div><h2>' + esc(titleOf(r)) + '</h2>' + (origOf(r) ? '<p class="orig">' + esc(origOf(r)) + '</p>' : '') +
     '<div class="facts">' + facts + (rt ? '<span class="rating">' + esc(rt) + '</span>' : '') + '</div>' +
     '<div class="facts"><span>' + esc(genresOf(r).slice(0, 4).join(', ')) + '</span></div>' +
@@ -444,6 +530,10 @@ function heroHtml(r, n) {
 }
 function renderGrid() {
   const q = $('q').value.trim().toLowerCase();
+  const home = !q && ui.shelf === 'add';
+  $('captureHome').hidden = !home;
+  $('catalogHead').hidden = $('grid').hidden = home;
+  if (home) { $('grid').innerHTML = ''; $('moreBtn').hidden = true; return; }
   let list, title;
   if (q) { list = rows.filter(r => matchesQuery(r, q)); title = 'Найдено в каталоге: ' + list.length; }
   else if (ui.shelf === 'pick') { list = pickPool(); title = 'Всё подходящее: ' + list.length; }
@@ -463,13 +553,14 @@ function emptyHint() {
 function tileHtml(r) {
   const mark = r.my_rating ? '★ ' + r.my_rating : (rating(r) ? rating(r).toFixed(1) : '');
   const meta = [years(r), r.new_season === 'likely' ? 'вышло новое' : r.new_season === 'check' ? 'проверить' : ''].filter(Boolean).join(', ');
-  return '<button class="tile" data-open="' + esc(r.key) + '">' + posterHtml(r, 300, mark) + '<div class="t">' + esc(titleOf(r)) + '</div><div class="m">' + esc(meta) + '</div></button>';
+  return '<button class="tile" data-open="' + esc(r.key) + '">' + posterHtml(r, mark) + '<div class="t">' + esc(titleOf(r)) + '</div><div class="m">' + esc(meta) + '</div></button>';
 }
 function renderBanner() {
   const b = [];
   if (DEMO_URL) b.push('Демо: каталог из локального файла, изменения не сохраняются.');
   else if (!settings.url) b.push('Каталог не подключён. <button data-settings>Открыть настройки</button>');
   if (!navigator.onLine) b.push('Нет связи — показываю сохранённый каталог.');
+  if (newVersion) b.push('Вышла версия ' + esc(newVersion.version) + (newVersion.notes ? ': ' + esc(newVersion.notes) : '') + '. <button data-update>Обновить</button>');
   $('banner').innerHTML = b.map(x => '<div class="banner">' + x + '</div>').join('');
 }
 function render() { renderBanner(); renderShelves(); renderPicker(); renderGrid(); }
@@ -492,7 +583,7 @@ function openCard(key, msg) {
     .map(([n, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + n + '</a>').join('');
   $('cardBody').innerHTML =
     '<div class="dlg-head"><span class="m" style="color:var(--muted)">' + esc(STATUS[r.status] || '') + '</span><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>' +
-    '<div class="card-top">' + posterHtml(r, 300) + '<div><h2 id="cardTitle">' + esc(titleOf(r)) + '</h2>' + (origOf(r) ? '<p class="orig" style="color:var(--muted);margin:0 0 8px">' + esc(origOf(r)) + '</p>' : '') +
+    '<div class="card-top">' + posterHtml(r) + '<div><h2 id="cardTitle">' + esc(titleOf(r)) + '</h2>' + (origOf(r) ? '<p class="orig" style="color:var(--muted);margin:0 0 8px">' + esc(origOf(r)) + '</p>' : '') +
     '<div class="facts">' + facts + '</div>' + (rt ? '<div class="facts"><span class="rating">' + esc(rt) + '</span></div>' : '') +
     '<div class="facts"><span>' + esc(genresOf(r).join(', ')) + '</span></div></div></div>' +
     (newNote ? '<p class="hint" style="color:var(--text)">' + newNote + '</p>' : '') +
@@ -531,6 +622,7 @@ function upsert(row) {
 }
 
 /* ---------- добавление ---------- */
+/* HIDDEN: добавление из одного поискового запроса
 async function search(input) {
   $('addMsg').className = 'msg'; $('addMsg').textContent = 'Ищу…'; $('cands').innerHTML = '';
   try {
@@ -545,7 +637,7 @@ function candHtml(c) {
   const act = c.in_catalog
     ? '<span class="m">Уже в каталоге: ' + esc(STATUS[c.in_catalog.status] || c.in_catalog.status) + '</span> <button class="btn" data-open="' + esc(c.in_catalog.key) + '">Открыть</button>'
     : '<button class="btn primary" data-add="' + esc(f.kp_id) + '" data-st="want">В «Хочу»</button><button class="btn" data-add="' + esc(f.kp_id) + '" data-st="watching">Смотрю</button><button class="btn" data-seen="' + esc(f.kp_id) + '">Уже посмотрел</button>';
-  return '<li class="cand">' + posterHtml(f, 120) + '<div><h4>' + esc(f.title_ru || f.orig_title) + '</h4><div class="m">' + esc([f.orig_title !== f.title_ru ? f.orig_title : '', meta].filter(Boolean).join(', ')) + '</div>' +
+  return '<li class="cand">' + posterHtml(f) + '<div><h4>' + esc(f.title_ru || f.orig_title) + '</h4><div class="m">' + esc([f.orig_title !== f.title_ru ? f.orig_title : '', meta].filter(Boolean).join(', ')) + '</div>' +
     '<div class="act" id="act-' + esc(f.kp_id) + '">' + act + '</div></div></li>';
 }
 async function addFilm(kp_id, status, my_rating_app) {
@@ -564,6 +656,178 @@ function openAdd(prefill, auto) {
   $('addMsg').textContent = ''; $('cands').innerHTML = '';
   if (!$('addDlg').open) $('addDlg').showModal();
   if (auto && prefill) search(prefill); else $('addInput').focus();
+}
+
+*/
+let searchRevision = 0;
+let savedScreenshot = null;
+let screenshotRevision = 0;
+let readingScreenshot = false;
+const adding = new Set();
+
+function addMessage(text, kind = '') {
+  $('addMsg').className = 'msg ' + kind;
+  $('addMsg').textContent = text;
+}
+
+function saveDraft() {
+  const draft = $('addInput').value;
+  const saved = store.set('captureDraft', draft);
+  $('draftHint').hidden = !(draft.trim() || savedScreenshot);
+  if (!saved) addMessage('Браузер не смог сохранить черновик на устройстве.', 'err');
+}
+
+function localCandidates(input) {
+  const kp = input.match(/kinopoisk\.ru\/(?:film|series)\/(\d+)/i);
+  const imdb = input.match(/^tt\d+$/i);
+  const year = input.match(/\s*\(((?:19|20)\d{2})\)$/);
+  const q = (year ? input.slice(0, year.index) : input).trim().toLowerCase();
+  return rows.filter(r => kp ? r.kp_id === kp[1] : imdb ? r.imdb_id === imdb[0] :
+    (!year || String(r.year) === year[1]) && matchesQuery(r, q)).slice(0, 8)
+    .map(r => ({ fields: r, in_catalog: r }));
+}
+
+async function search(input) {
+  const revision = ++searchRevision;
+  const queries = titleQueries(input);
+  const results = $('cands');
+  results.replaceChildren();
+  if (!queries.length) { addMessage('Вставь название, ссылку или текст рекомендации.'); return; }
+  addMessage('Проверяю упоминания: ' + queries.length);
+  const sections = queries.map(q => {
+    const group = document.createElement('section');
+    group.className = 'cand-group';
+    group.innerHTML = '<h3>' + esc(q) + '</h3><div class="hint">Ждёт проверки</div>';
+    results.append(group);
+    return group;
+  });
+  let local = !navigator.onLine, errors = 0;
+  let checked = 0;
+  for (const [i, query] of queries.entries()) {
+    let candidates, status = '';
+    try {
+      if (!local) candidates = (await api('search', { input: query })).candidates;
+    } catch (error) {
+      if (error.offline) local = true;
+      else { status = error.message; errors++; }
+    }
+    if (revision !== searchRevision) return;
+    if (local) {
+      candidates = localCandidates(query);
+      status = candidates.length ? 'Совпадения в сохранённом каталоге' : 'Ждёт онлайн-поиска. В сохранённом каталоге совпадений нет.';
+    } else if (candidates) {
+      checked++;
+      status = candidates.length ? '' : 'Совпадений нет. Уточни название или вставь ссылку.';
+    }
+    sections[i].innerHTML = '<h3>' + esc(query) + '</h3>' + (status ? '<p class="hint">' + esc(status) + '</p>' : '') +
+      (candidates && candidates.length ? '<ul class="cands">' + candidates.map(candHtml).join('') + '</ul>' : '');
+  }
+  if (local) addMessage('Онлайн-поиск недоступен. Черновик можно открыть и повторить проверку позже.');
+  else addMessage('Проверено ' + checked + ' из ' + queries.length + '. ' +
+    (errors ? 'Для строк с ошибкой повтори поиск. ' : '') + 'Открой карточку, затем подтверди нужное совпадение.');
+}
+
+function candidateLinks(f) {
+  const imdb = f.imdb_id || (/^tt\d+$/.test(f.key || '') ? f.key : '');
+  const title = encodeURIComponent([titleOf(f), f.year].filter(Boolean).join(' '));
+  const links = [
+    [/^tt\d+$/.test(imdb) ? 'IMDb' : 'Поиск в IMDb',
+      /^tt\d+$/.test(imdb) ? 'https://www.imdb.com/title/' + imdb + '/' : 'https://www.imdb.com/find/?s=tt&q=' + title],
+    [/^\d+$/.test(f.kp_id || '') ? 'Кинопоиск' : 'Поиск в Кинопоиске',
+      /^\d+$/.test(f.kp_id || '') ? 'https://www.kinopoisk.ru/' + (isSeries(f) ? 'series/' : 'film/') + f.kp_id + '/' :
+        'https://www.kinopoisk.ru/index.php?kp_query=' + title],
+  ];
+  return '<div class="links">' + links.map(([label, url]) =>
+    '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>').join('') + '</div>';
+}
+
+function candHtml(c) {
+  const f = c.fields;
+  const have = rows.find(row => (f.kp_id && row.kp_id === f.kp_id) || (f.imdb_id && row.imdb_id === f.imdb_id)) || c.in_catalog;
+  const meta = [origOf(f), TYPE[f.type], f.year, f.kp_rating && 'КП ' + f.kp_rating].filter(Boolean).join(' · ');
+  const kp = esc(f.kp_id);
+  const act = have
+    ? '<span class="m">В каталоге: ' + esc(STATUS[have.status] || have.status) + '</span> <button class="btn" data-open="' + esc(have.key) + '">Открыть</button>'
+    : '<button class="btn primary" data-confirm>Это он</button><div class="capture-tools" hidden>' +
+      '<button class="btn primary" data-add="' + kp + '" data-st="want">В «Хочу»</button>' +
+      '<button class="btn" data-add="' + kp + '" data-st="watching">Смотрю</button>' +
+      '<button class="btn" data-seen="' + kp + '">Уже посмотрел</button></div>';
+  return '<li class="cand">' + posterHtml(f) + '<div><h4>' + esc(titleOf(f)) + '</h4><div class="m">' +
+    esc(meta) + '</div>' + candidateLinks(f) + '<div class="act" data-candidate="' + kp + '">' + act + '</div></div></li>';
+}
+
+async function addFilm(kp_id, status, my_rating_app) {
+  if (adding.has(kp_id)) return;
+  adding.add(kp_id);
+  addMessage('Добавляю…');
+  try {
+    const res = await api('add', { kp_id, status, my_rating_app });
+    upsert(res.row);
+    render();
+    const text = (res.created ? 'Добавлено' : 'Обновлено') + ': ' + STATUS[res.row.status];
+    addMessage(text + ' — «' + titleOf(res.row) + '»', 'ok');
+    document.querySelectorAll('[data-candidate="' + CSS.escape(kp_id) + '"]').forEach(box => {
+      box.innerHTML = '<span class="m">' + esc(text) + '</span> <button class="btn" data-open="' + esc(res.row.key) + '">Открыть</button>';
+    });
+    toast(text);
+  } catch (error) {
+    addMessage(error.offline ? 'Сохранить в каталог можно после подключения. Черновик остался на устройстве.' : error.message, 'err');
+  } finally {
+    adding.delete(kp_id);
+  }
+}
+
+function openAdd(prefill, auto) {
+  if (prefill) {
+    const draft = $('addInput').value.trim();
+    if (draft !== prefill && !draft.split('\n').includes(prefill)) {
+      $('addInput').value = [draft, prefill].filter(Boolean).join('\n');
+      saveDraft();
+      ++searchRevision;
+      $('cands').replaceChildren();
+    }
+  }
+  if (!$('addDlg').open) $('addDlg').showModal();
+  if (auto && prefill) search($('addInput').value);
+}
+
+async function readScreenshot(file, save) {
+  if (!file || readingScreenshot) return;
+  readingScreenshot = true;
+  const revision = ++screenshotRevision;
+  const status = $('ocrMsg');
+  let saved = !save;
+  $('retryOcr').disabled = $('chooseScreenshot').disabled = true;
+  status.textContent = 'Готовлю распознавание…';
+  try {
+    savedScreenshot = file;
+    if (save) {
+      try { await screenshotDraft('readwrite', file); saved = true; }
+      catch (error) { saved = false; }
+    }
+    if (revision !== screenshotRevision) return;
+    $('draftHint').hidden = false;
+    const text = await recognizeScreenshot(file, progress => {
+      if (revision === screenshotRevision && progress.status === 'recognizing text') {
+        status.textContent = 'Распознаю текст… ' + Math.round(progress.progress * 100) + '%';
+      }
+    });
+    if (revision !== screenshotRevision) return;
+    if (!text) { status.textContent = 'Текст не найден. Попробуй более чёткий скриншот или введи названия.'; return; }
+    const previous = $('addInput').value.trim();
+    if (!previous.includes(text)) {
+      $('addInput').value = [previous, text].filter(Boolean).join('\n');
+      $('addInput').dispatchEvent(new Event('input'));
+    }
+    status.textContent = 'Текст распознан. Проверь названия и нажми «Проверить упоминания».';
+  } catch (error) {
+    if (revision === screenshotRevision) status.textContent = 'Не удалось прочитать скриншот. ' +
+      (saved ? 'Он сохранён на устройстве. Повтори при подключении или выбери другой.' : 'Выбери файл ещё раз или вставь текст.');
+  } finally {
+    readingScreenshot = false;
+    $('retryOcr').disabled = $('chooseScreenshot').disabled = false;
+    $('retryOcr').hidden = !savedScreenshot;
+  }
 }
 
 /* ---------- синхронизация ---------- */
@@ -585,6 +849,8 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-open]'); if (!t) return;
   if (t.matches('[data-close]')) { t.closest('dialog').close(); return; }
+  if (t.matches('[data-update]')) { doUpdate(); return; }
+  if (t.id === 'updCheck') { checkUpdate(true); return; }
   if (t.dataset.shelf) { ui.shelf = t.dataset.shelf; shown = 60; $('q').value = ''; saveUi(); render(); window.scrollTo(0, 0); return; }
   if (t.dataset.time) { ui.time = t.dataset.time; ui.pick = ''; saveUi(); render(); return; }
   if (t.dataset.type) { ui.type = t.dataset.type; ui.pick = ''; saveUi(); render(); return; }
@@ -594,14 +860,26 @@ document.addEventListener('click', e => {
   if (t.id === 'moreBtn') { shown += 60; renderGrid(); return; }
   if (t.id === 'findNew') { openAdd($('q').value.trim(), true); return; }
   if (t.matches('[data-settings]') || t.id === 'setBtn') { openSettings(); return; }
-  if (t.id === 'addBtn') { openAdd(''); return; }
+  if (t.id === 'addBtn' || t.dataset.capture) {
+    openAdd();
+    if (t.dataset.capture === 'image') $('screenshotInput').click();
+    else $('addInput').focus();
+    return;
+  }
   if (t.dataset.status) { const st = t.dataset.status; updateRow(cardKey, { status: st }, 'Отмечено: ' + STATUS[st]); return; }
   if (t.dataset.rate !== undefined && t.closest('#cardBody')) { const v = t.dataset.rate; updateRow(cardKey, { my_rating_app: v }, v ? 'Оценка ' + v + ' сохранена' : 'Оценка приложения убрана'); return; }
   if (t.dataset.rewatch !== undefined) { updateRow(cardKey, { rewatch_manual: t.dataset.rewatch }, 'Пересмотр: ' + t.textContent); return; }
   if (t.id === 'noteSave') { updateRow(cardKey, { notes: $('noteIn').value }, 'Заметка сохранена'); return; }
+  if (t.matches('[data-confirm]')) {
+    t.nextElementSibling.hidden = false;
+    t.hidden = true;
+    t.nextElementSibling.querySelector('button').focus();
+    return;
+  }
   if (t.dataset.add) { addFilm(t.dataset.add, t.dataset.st); return; }
   if (t.dataset.seen) {
-    const box = $('act-' + t.dataset.seen);
+    // HIDDEN: const box = $('act-' + t.dataset.seen);
+    const box = t.closest('.act');
     box.innerHTML = '<span class="m">Оценка:</span><div class="stars" style="width:100%">' + Array.from({ length: 10 }, (_, i) => '<button data-seenrate="' + (i + 1) + '" data-kp="' + esc(t.dataset.seen) + '">' + (i + 1) + '</button>').join('') + '</div>';
     return;
   }
@@ -611,13 +889,38 @@ document.addEventListener('click', e => {
 });
 $('genreSel').addEventListener('change', e => { ui.genre = e.target.value; ui.pick = ''; saveUi(); render(); });
 $('q').addEventListener('input', () => { shown = 60; render(); });
-$('addForm').addEventListener('submit', e => { e.preventDefault(); const v = $('addInput').value.trim(); if (v) search(v); });
+// HIDDEN: $('addForm').addEventListener('submit', e => { e.preventDefault(); const v = $('addInput').value.trim(); if (v) search(v); });
+$('addForm').addEventListener('submit', e => { e.preventDefault(); search($('addInput').value); });
+$('addInput').addEventListener('input', () => {
+  ++searchRevision;
+  $('cands').replaceChildren();
+  addMessage('');
+  saveDraft();
+});
+$('chooseScreenshot').onclick = () => $('screenshotInput').click();
+$('screenshotInput').onchange = e => {
+  readScreenshot(e.target.files[0], true);
+  e.target.value = '';
+};
+$('retryOcr').onclick = () => readScreenshot(savedScreenshot, false);
+$('clearDraft').onclick = async () => {
+  ++screenshotRevision;
+  savedScreenshot = null;
+  $('retryOcr').hidden = true;
+  $('addInput').value = '';
+  $('ocrMsg').textContent = '';
+  $('addInput').dispatchEvent(new Event('input'));
+  try { await screenshotDraft('readwrite'); }
+  catch (error) { $('ocrMsg').textContent = 'Браузер не смог очистить скриншот.'; }
+};
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 window.addEventListener('online', renderBanner);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastUpdCheck > 10 * 60 * 1000) checkUpdate(false); });
 window.addEventListener('offline', renderBanner);
 
 function openSettings() {
   $('setUrl').value = settings.url; $('setToken').value = settings.token; $('setMsg').textContent = '';
+  $('appVer').textContent = APP_VERSION; $('updMsg').textContent = '';
   $('setInfo').textContent = syncedAt ? 'Каталог обновлён ' + new Date(syncedAt).toLocaleString('ru-RU') + ', записей: ' + rows.length : '';
   $('setDlg').showModal();
 }
@@ -633,12 +936,43 @@ async function saveSettings() {
   } catch (e) { $('setMsg').className = 'msg err'; $('setMsg').textContent = e.message; }
 }
 
+/* ---------- обновление приложения ---------- */
+// version.json лежит рядом с index.html; если номер там новее, чем APP_VERSION, — баннер с кнопкой «Обновить».
+let newVersion = null, lastUpdCheck = 0;
+async function checkUpdate(manual) {
+  lastUpdCheck = Date.now();
+  const out = (cls, t) => { if (manual) { $('updMsg').className = 'msg ' + cls; $('updMsg').textContent = t; } };
+  try {
+    const v = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+    if (v.version && v.version !== APP_VERSION) { newVersion = v; renderBanner(); out('ok', 'Есть версия ' + v.version + '. Нажми «Обновить» в баннере сверху.'); }
+    else out('ok', 'У тебя последняя версия.');
+  } catch (e) { out('err', 'Не удалось проверить: нет связи.'); }
+}
+async function doUpdate() {
+  try {
+    if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
+    // HIDDEN: if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    if (window.caches) await caches.delete('ct-' + APP_VERSION);
+  } catch (e) {}
+  location.reload();
+}
+
 /* ---------- старт ---------- */
+$('addInput').value = store.get('captureDraft', '');
+saveDraft();
+screenshotDraft('readonly').then(file => {
+  if (!file || screenshotRevision) return;
+  savedScreenshot = file;
+  $('retryOcr').hidden = $('draftHint').hidden = false;
+  $('ocrMsg').textContent = 'Есть сохранённый скриншот.';
+}).catch(() => {});
 render();
 const shared = [params.get('title'), params.get('text'), params.get('url')].filter(Boolean).join(' ').trim();
 if (shared) { history.replaceState(null, '', location.pathname + (DEMO_URL ? '?demo=' + encodeURIComponent(DEMO_URL) : '')); openAdd(shared, true); }
 if (DEMO_URL || settings.url) sync(true);
-if ('serviceWorker' in navigator && !DEMO_URL && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+checkUpdate(false);
+// HIDDEN: if ('serviceWorker' in navigator && !DEMO_URL && location.protocol === 'https:')
+if ('serviceWorker' in navigator && !DEMO_URL && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
