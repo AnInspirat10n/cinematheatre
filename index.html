@@ -1134,7 +1134,8 @@ function familyButton(x,i){
 function family(){
  const active=entries.filter(inQueue),past=entries.filter(inArchive);
  const list=(archive?past:active).filter(x=>names(x).some(n=>clean(n).includes(clean(searchSecond))));
- return '<div class="row">'+btn('catalog',L('← Collection','← Коллекция'))+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
+// HIDDEN:  return '<div class="row">'+btn('catalog',L('← Collection','← Коллекция'))+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
+ return '<div class="row">'+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
 }
 function familyRows(list){
  return list.map(x=>'<article class="item family"><img loading="lazy" src="'+poster(x.id)+'" alt=""><div><h3>'+heading(x)+'</h3><small>'+meta(x)+'</small></div><div class="row">'+(archive?btn('restore:'+idx(x),L('Return to queue','Вернуть в очередь')):btn('downloaded:'+idx(x),L('Downloaded ✓','Скачал ✓'),'hot'))+'</div></article>').join('')||'<p class="empty">'+(archive?L('No downloads yet.','Пока нет скачанных фильмов.'):L('Nothing to download.','Скачивать пока нечего.'))+'</p>'
@@ -1152,6 +1153,8 @@ function configure(){
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
+// HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</button>');
+ tool.insertAdjacentHTML('beforeend',btn('videoSettings',L('Video previews','Видеопревью'),'sheetConnect'));
  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</button>');
  const list=$('sortShelves');let moving;
  list.onpointerdown=e=>{if(!e.target.matches('.grab'))return;moving=e.target.parentNode;list.setPointerCapture(e.pointerId);moving.classList.add('moving')};
@@ -1168,7 +1171,8 @@ function pendingPage(){
  const pending=entries.filter(x=>m(x)?.pending);
  const pool=entries.filter(x=>m(x)?.status==='later'&&(!pendingOnly||m(x).pending)).sort((a,b)=>m(b).added-m(a).added);
 // HIDDEN:  return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'hot')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
- return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'softVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'softVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+ return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
 }
 function pendingRows(pool=entries.filter(x=>m(x)?.status==='later'&&(!pendingOnly||m(x).pending))){
  const a=pool.filter(x=>!personalFilter||names(x).some(n=>clean(n).includes(clean(personalFilter))));
@@ -1191,15 +1195,18 @@ function footer2(){
 //  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
 // HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
 // HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+(load('ct.settings',{})?.token?btn('qrShow','QR'):''))+'</div>'
- return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+btn(load('ct.settings',{})?.token&&load('ct.settings',{})?.url?'qrShow':'qrReadNow','QR'))+'</div>'
+// HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+btn(load('ct.settings',{})?.token&&load('ct.settings',{})?.url?'qrShow':'qrReadNow','QR'))+'</div>'
+ return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
 }
 async function request(action,fields={}){
  const conf=load('ct.settings',{});
 // HIDDEN:  if(!conf.url||!conf.token)throw Error(L('Connect Google Sheets in the original app.','Подключи Google-таблицу в прежнем приложении.'));
  if(!conf.url||!conf.token)throw Error(L('Open Sync to connect Google Sheets.','Открой Sync для подключения таблицы.'));
- const res=await fetch(conf.url,{method:'POST',body:JSON.stringify({token:conf.token,action,...fields}),signal:AbortSignal.timeout(45000)});
- if(!res.ok)throw Error('HTTP '+res.status);
- const data=await res.json();if(!data.ok)throw Error(data.error||'API error');return data
+// HIDDEN:  const res=await fetch(conf.url,{method:'POST',body:JSON.stringify({token:conf.token,action,...fields}),signal:AbortSignal.timeout(45000)});
+// HIDDEN:  if(!res.ok)throw Error('HTTP '+res.status);
+// HIDDEN:  const data=await res.json();if(!data.ok)throw Error(data.error||'API error');return data
+ const data=await ctPost(conf.url,{token:conf.token,action,...fields});
+ if(!data.ok)throw Error(data.error||'API error');return data
 }
 // HIDDEN: async function refreshRows(){
 // HIDDEN:  $('warn').textContent=L('Loading…','Загрузка…');
@@ -1315,7 +1322,9 @@ function inlineRows(x){
 const genreGroups=()=>[[3,6,4,0],[7,1,5,9],[8,3,2]].map((a,j)=>[...new Set([...a,...entries.flatMap((x,i)=>i>=11&&[ /space|космос|марс|star trek|star wars|планет/i,/mystery|детектив/i,/fantasy|фэнтези/i][j].test([x.title,x.original,...x.genres].join(' '))?[i]:[])])]);
 function movieCard(x,i){
  const d=r(x),mark=m(x);
- return '<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
+// HIDDEN:  return '<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
+// HIDDEN:  return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
+ return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
 }
 document.addEventListener('click',e=>{
  if(e.target instanceof HTMLDialogElement){
@@ -1362,7 +1371,8 @@ function viewName(n){return ({3:L('Grid','Сетка'),2:L('List','Список'
 function cards(rows){
  $('grid').innerHTML=rows.slice(0,showN).map(x=>{
  const title=heading(x),i=idx(x),image=mode===4?r(x).bg:poster(x.id);
- return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
+// HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
+ return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
  }).join('')||L('No results. Try resetting filters.','Сбрось фильтры, чтобы увидеть больше.');
  if(rows.length>showN)$('grid').insertAdjacentHTML('beforeend',btn('moreGrid',L('Show more','Показать ещё'),'moreGrid'))
 }
@@ -1427,7 +1437,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home','<i class="brand-mark"></i>CinemaTheatre','brand')+btn('en','EN','lang',!ru)+btn('ru','RU','lang',ru);
 // HIDDEN:  $('head').innerHTML=btn('home','<i class="brand-mark"></i>CinemaTheatre','brand')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',logo,'brand')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
- document.body.dataset.palette=palette;
+// HIDDEN:  document.body.dataset.palette=palette;
+ document.body.dataset.palette=palette;document.body.dataset.shelftone=shelfTone;
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
@@ -1531,9 +1542,12 @@ function banner(x,plans){
  const toggle=[L('Wide','Панорама'),L('Poster','Афиша')].map((t,i)=>btn('layout:'+i,t,'',i===layout)).join('');
  return '<section class="hero style'+layout+'" style="--bg:url('+r(x).bg+')"><div class="topline"><small>'+L('TONIGHT','НА ВЕЧЕР')+'</small><div class="switch">'+toggle+'</div></div><div class="titling"><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p></div>'+(layout?'<img src="'+poster(x.id)+'" alt="">':'')+'<div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Next pick →','Ещё вариант →')):'')+'</div></section>'
 }
+// HIDDEN: function collections(f){
+// HIDDEN: // HIDDEN:  return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" aria-pressed="'+(f.theme===i)+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+// HIDDEN:  return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+// HIDDEN: }
 function collections(f){
-// HIDDEN:  return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" aria-pressed="'+(f.theme===i)+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
- return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+ return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div>'+themeTiles()
 }
 function pickers(parent){
  parent.querySelectorAll('select:not([hidden])').forEach(sel=>{
@@ -1605,7 +1619,10 @@ const nextColor=previous=>{
  return choices[Math.floor(Math.random()*choices.length)]
 };
 const lastColors=load('ct-last-tones',[])||[];
+// HIDDEN: const textTone=nextColor(lastColors[0]),shotTone=nextColor(lastColors[1]);
 const textTone=nextColor(lastColors[0]),shotTone=nextColor(lastColors[1]);
+const shelfTone=nextColor(load('ct-shelf-tone',-1));
+if(!PRIVATE)put('ct-shelf-tone',shelfTone);
 if(!PRIVATE)put('ct-last-tones',[textTone,shotTone]);
 function home(){
  const images=(pictures.length?pictures.slice(-2):[poster(entries[1].id),poster(entries[0].id)]).map(u=>'<img alt="" src="'+u+'">').join('');
@@ -1717,15 +1734,49 @@ const stars=x=>{const [k,v]=r(x).scores;return '<span class="stars">'+(v?'IMDb '
 // HIDDEN: const meta=x=>duration(x)+' / '+x.genres.map(genre).join(' / ');
 // HIDDEN: const meta=x=>duration(x)+'　'+x.genres.map(genre).join(', ');
 const meta=x=>esc([duration(x),x.genres.map(genre).join(', ')].filter(Boolean).join('　'));
-let themeParent=null;
-function leaveTheme(){
- const back=themeParent;themeParent=null;filters=back?.filters||{};showN=back?.n||48;
- go('catalog');scrollTo(0,back?.y||0)
+// HIDDEN: let themeParent=null;
+// HIDDEN: function leaveTheme(){
+// HIDDEN:  const back=themeParent;themeParent=null;filters=back?.filters||{};showN=back?.n||48;
+// HIDDEN:  go('catalog');scrollTo(0,back?.y||0)
+// HIDDEN: }
+// HIDDEN: window.addEventListener('popstate',()=>{if(view==='catalog'&&filters.theme!=null)leaveTheme()});
+// HIDDEN: function themeHeader(i){
+// HIDDEN:  const list=themes();
+// HIDDEN:  return '<div class="themeNav">'+btn('themeBack',L('← My Collection','← Моя коллекция'),'softVault')+'<div>'+list.map(([name],j)=>j===i?'':btn('theme:'+j,esc(name))).join('')+'</div></div><div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(list[i][0])+'</h2></div>'
+// HIDDEN: }
+const routePage=v=>['home','catalog','later','family'].includes(v);
+const routeState=()=>({ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
+history.scrollRestoration='manual';
+function savePosition(){
+ if(routePage(view))history.replaceState(routeState(),'',location.href);
 }
-window.addEventListener('popstate',()=>{if(view==='catalog'&&filters.theme!=null)leaveTheme()});
+function visit(v,opts={}){
+ savePosition();
+ if(tgPost)tgLeave();
+ filters=opts.filters||{};archive=false;searchSecond='';forceFamily=false;
+ personalFilter='';pendingOnly=!!opts.pending;showN=48;view=v;
+ history.pushState({...routeState(),y:0},'',location.href);
+ draw();scrollTo(0,0)
+}
+window.addEventListener('popstate',e=>{
+ const state=e.state;
+ if(!routePage(state?.ctPage))return;
+ if(tool.open)tool.close();
+ if($('dialog').open)$('dialog').close();
+ if(tgPost)tgLeave();
+ view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
+ personalFilter=state.personalFilter||'';pendingOnly=!!state.pendingOnly;searchSecond=state.searchSecond||'';
+ draw();scrollTo(0,state.y||0)
+});
 function themeHeader(i){
- const list=themes();
- return '<div class="themeNav">'+btn('themeBack',L('← My Collection','← Моя коллекция'),'softVault')+'<div>'+list.map(([name],j)=>j===i?'':btn('theme:'+j,esc(name))).join('')+'</div></div><div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(list[i][0])+'</h2></div>'
+ const name=themes()[i][0];
+ return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+btn('discover',L('Discover ↓','Другие подборки ↓'),'jumpCT')+'</div>'
+}
+function discoverCT(i){
+ return '<section id="discoverCT"><div class="chapter"><h2>'+L('Discover','Другие подборки')+'</h2></div>'+themeTiles(i)+'</section>'
+}
+function themeTiles(skip=-1){
+ return '<div id="themes">'+themes().map(([n,ids],i)=>i===skip?'':'<button class="ctTheme'+i+'" data-a="theme:'+i+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
 }
 function catalog(){
 // HIDDEN:  const all=entries.filter(m), plans=all.filter(x=>m(x).status==='planned'),x=plans[roll%plans.length],f=filters;
@@ -1734,7 +1785,8 @@ function catalog(){
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+later()+[1,2,3].map(n=>btn('mode:'+n,'V'+n,'lang',mode===n)).join('')+'</div>'+
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+later()+modes()+'</div>'+
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
- return (f.theme!=null?themeHeader(f.theme):'<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
+// HIDDEN:  return (f.theme!=null?themeHeader(f.theme):'<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
+ return (f.theme!=null?themeHeader(f.theme):f.shelf?'<h1 class="shelfTitle">'+status()[f.shelf]+'</h1>':'<div class="row ctRoot"><h1 class="push">'+L('My Collection','Моя коллекция')+'</h1>'+showMore()+'</div>'+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · WATCHLIST','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+esc(name(x))+'</h1><p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · UP NEXT','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT / UP NEXT','НА ВЕЧЕР / ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
@@ -1751,7 +1803,8 @@ function catalog(){
  '<div class="row resultHead"><h2 class="push">'+viewName(mode)+' <span id="total"></span></h2>'+modes()+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid '+(mode===2?'list':'')+'"></div>';
 // HIDDEN:  '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid '+(mode===2?'list':'')+'"></div>';
- '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid mode'+mode+' '+(mode===2?'list':'')+'"></div>';
+// HIDDEN:  '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid mode'+mode+' '+(mode===2?'list':'')+'"></div>';
+ '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid mode'+mode+' '+(mode===2?'list':'')+'"></div>'+(f.theme!=null?discoverCT(f.theme):'');
 }
 function results(){
  const f=filters,s=clean(f.q||'');
@@ -1775,7 +1828,9 @@ function film(i){
 // HIDDEN:  $('details').innerHTML='<div class="cinestill" style="background-image:linear-gradient(transparent 25%,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер'))+ext('https://www.imdb.com/title/'+x.id,'IMDb')+ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск'))+'</div><p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+btn('mom:'+i,L('Second Screen','Второй экран'),'',!!mark.mom)+'</div><h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div><h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+((mark.history||[]).map(h=>'<small>'+esc(({demo:L('Telegram demo','Демо Telegram'),text:L('Text','Текст'),screen:L('Demo screenshot','Демоскриншот')})[h.origin]||h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join('')||L('Demo collection','Демоколлекция'))+'<footer>'+ext('https://rating.kinopoisk.ru/'+d.kp+'.xml',L('Rating snapshot','Снимок рейтингов'))+'　'+ext('https://www.themoviedb.org/'+d.tm,'TMDB')+(x.type==='series'?' '+ext('https://www.imdb.com/title/'+x.id+'/technical/',L('IMDb runtime','Хронометраж IMDb')):'')+'</footer></div>';
  $('details').innerHTML=movieCard(x,i);
  pickers($('details'));
+// HIDDEN:  if(!$('dialog').open){$('dialog').showModal();$('dialog').scrollTop=0}
  if(!$('dialog').open){$('dialog').showModal();$('dialog').scrollTop=0}
+ if(videoPrefs.enabled&&videoPrefs.auto&&navigator.onLine&&clipFor(x))startClip(i,true)
 }
 // HIDDEN: function clearDraft(){draft='';demo=false;pictures.forEach(u=>URL.revokeObjectURL(u));pictures=[];queue=[];saved=0;alt=-1}
 function clearDraft(){manual=false;draft='';demo=false;pictures.forEach(u=>URL.revokeObjectURL(u));pictures=[];queue=[];saved=0;alt=-1}
@@ -1828,9 +1883,14 @@ document.onclick=async e=>{
  case 'qrShow':return pairShow();
  case 'qrReadNow':return pairCamera();
  case 'connect':tool.close();return sheetSetup();
- case 'sync':return refreshRows();
+// HIDDEN:  case 'sync':return refreshRows();
+ case 'sync':return syncPanel();
+ case 'syncNow':tool.close();return refreshRows();
+ case 'videoSettings':tool.close();return videoSettings();
+ case 'playClip':return startClip(i);
  case 'online':return onlineSearch();
- case 'second':case 'queue':case 'archive':archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
+// HIDDEN:  case 'second':case 'queue':case 'archive':archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
+ case 'second':case 'queue':case 'archive':if(view!=='family')return visit('family');archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
  case 'addher':clearDraft();forceFamily=true;return go('home');
  case 'downloaded':if(inQueue(entries[i]))second[entries[i].id]='archive';save();break;
  case 'restore':if(view==='family'&&archive&&inArchive(entries[i]))second[entries[i].id]='queue';save();break;
@@ -1838,12 +1898,15 @@ document.onclick=async e=>{
  case 'replace':queue[i].i=+v;alt=-1;queue=combine(queue);break;
  case 'moreGrid':showN+=48;results();return;
  case 'moreLater':showN+=48;$('pendingList').innerHTML=pendingRows();return;
- case 'allLater':case 'pending':pendingOnly=a==='pending';personalFilter='';showN=48;return go('later');
+// HIDDEN:  case 'allLater':case 'pending':pendingOnly=a==='pending';personalFilter='';showN=48;return go('later');
+ case 'allLater':case 'pending':if(view!=='later')return visit('later',{pending:a==='pending'});pendingOnly=a==='pending';personalFilter='';showN=48;return go('later');
  case 'home':forceFamily=false;manual=false;return go('home');
 // HIDDEN:  case 'catalog':filters={};return go('catalog');
- case 'catalog':forceFamily=false;filters={};showN=48;return go('catalog');
+// HIDDEN:  case 'catalog':forceFamily=false;filters={};showN=48;return go('catalog');
+ case 'catalog':return visit('catalog');
 // HIDDEN:  case 'later':return go('later');
- case 'later':pendingOnly=false;personalFilter='';showN=48;return go('later');
+// HIDDEN:  case 'later':pendingOnly=false;personalFilter='';showN=48;return go('later');
+ case 'later':return visit('later');
  case 'demo':clearDraft();demo=true;draft=L('Two picks for tonight. Watch Arrival for the language puzzle. Dark is worth a weekend.','Два варианта на вечер. Посмотри «Прибытие» из-за загадки языка. На выходные советую «Тьму».');return find();
  case 'find':return find();
  case 'choose':return $('files').click();
@@ -1890,18 +1953,22 @@ document.onclick=async e=>{
  case 'mode':mode=i;break;
  case 'reroll':roll++;break;
 // HIDDEN:  case 'theme':filters.theme=filters.theme===i?null:i;break;
- case 'theme':{
-  if(filters.theme==null){
-   themeParent={filters:{...filters},y:scrollY,n:showN};
-   history.pushState({ctTheme:true},'',location.href)
-  }
-  filters={theme:i};showN=48;return go('catalog')
- }
- case 'themeBack':if(history.state?.ctTheme)history.back();else leaveTheme();return;
- case 'shelf':if(k==='mom')filters.mom=!filters.mom;else filters.shelf=filters.shelf===k?'':k;break;
+// HIDDEN:  case 'theme':{
+// HIDDEN:   if(filters.theme==null){
+// HIDDEN:    themeParent={filters:{...filters},y:scrollY,n:showN};
+// HIDDEN:    history.pushState({ctTheme:true},'',location.href)
+// HIDDEN:   }
+// HIDDEN:   filters={theme:i};showN=48;return go('catalog')
+// HIDDEN:  }
+// HIDDEN:  case 'themeBack':if(history.state?.ctTheme)history.back();else leaveTheme();return;
+// HIDDEN:  case 'shelf':if(k==='mom')filters.mom=!filters.mom;else filters.shelf=filters.shelf===k?'':k;break;
+ case 'theme':return visit('catalog',{filters:{theme:i}});
+ case 'discover':$('discoverCT').scrollIntoView({block:'start',behavior:'smooth'});return;
+ case 'shelf':if(k==='later')return visit('later');return visit('catalog',{filters:{shelf:k}});
  case 'filters':filters.open=!filters.open;break;
 // HIDDEN:  case 'reset':filters={};break;
- case 'reset':filters=filters.theme==null?{}:{theme:filters.theme};break;
+// HIDDEN:  case 'reset':filters=filters.theme==null?{}:{theme:filters.theme};break;
+ case 'reset':filters=filters.theme==null?(filters.shelf?{shelf:filters.shelf}:{}):{theme:filters.theme};break;
  }
  draw();
 };
@@ -1994,8 +2061,9 @@ async function pairKeys(bytes){
  return {proof:Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])}
 }
 async function pairSend(url,fields){
- const res=await fetch(url,{method:'POST',body:JSON.stringify(fields),signal:AbortSignal.timeout(35000),credentials:'omit'});
- const d=await res.json();
+// HIDDEN:  const res=await fetch(url,{method:'POST',body:JSON.stringify(fields),signal:AbortSignal.timeout(35000),credentials:'omit'});
+// HIDDEN:  const d=await res.json();
+ const d=await ctPost(url,fields,35000);
  if(!d.ok)throw Error(d.error==='QR_INVALID'?L('Code expired or already used. Generate a new one.','Код истёк или уже использован. Создай новый.'):d.error||'Connection failed');
  return d
 }
@@ -2042,6 +2110,12 @@ function pairAccept(hash){
   yes.disabled=true;msg.textContent=L('Connecting…','Подключаю…');
   try{
    const {key,proof}=await pairKeys(pairBytes(parts[2]));
+// HIDDEN:    const {box}=await pairSend(url,{action:'pairClaim',proof});
+   msg.textContent=L('Checking Google connection…','Проверяю связь с Google…');
+   const probe=await ctPost(url,{action:'ping'},12000);
+   if(typeof probe.ok!=='boolean')throw Error('Unexpected Google response');
+   if(!tool.open||!yes.isConnected)return;
+   msg.textContent=L('Connecting device…','Подключаю устройство…');
    const {box}=await pairSend(url,{action:'pairClaim',proof});
    const bytes=pairBytes(box);
    const token=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(id)},key,bytes.slice(12)));
@@ -2123,6 +2197,53 @@ async function pairCamera(){
   }
  }
  retry.onclick=start;await start()
+}
+
+// HIDDEN: boot();draw();checkPair();tgRefresh();
+const videoPrefs=load('ct-preview-settings',{enabled:true,auto:false});
+function clipFor(x){
+ const row=sourceRows.get(x.id)||x.raw||{};
+ const raw=String(row.youtube_id||row.trailer_url||r(x).video||'');
+ return raw.match(/^(?:https:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/)))?([A-Za-z0-9_-]{11})(?:[?&].*)?$/)?.[1]
+}
+function videoSettings(){
+ pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Trailers play through YouTube when a title has a video link.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
+ const v=$('ctVideos'),a=$('ctAuto');v.checked=videoPrefs.enabled;a.checked=videoPrefs.auto;a.disabled=!v.checked;
+ v.onchange=a.onchange=()=>{a.disabled=!v.checked;videoPrefs.enabled=v.checked;videoPrefs.auto=a.checked;put('ct-preview-settings',videoPrefs);if(view==='catalog')draw()}
+}
+function startClip(i,auto=false){
+ const x=entries[i],id=clipFor(x),slot=$('previewSlot');
+ if(!videoPrefs.enabled||!slot||!id||!$('dialog').open)return;
+ const frame=document.createElement('iframe');
+ frame.title=L('Trailer','Трейлер')+' — '+name(x);
+ frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&autoplay=1&mute='+(auto?'1':'0')+'&rel=0';
+ slot.replaceChildren(frame)
+}
+$('dialog').addEventListener('close',()=>{$('previewSlot')?.replaceChildren()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('previewSlot')?.querySelector('iframe'))$('previewSlot').innerHTML=btn('playClip:'+$('previewSlot').dataset.movie,L('▶ Play trailer','▶ Трейлер'),'hot')});
+function syncPanel(){
+ const c=load('ct.settings',{})||{};
+ if(!c.url||!c.token)return sheetSetup();
+ pop(L('Sync','Синхронизация'),'<div class="ctOptions">'+btn('syncNow',L('Sync library','Обновить коллекцию'),'hot')+btn('qrShow',L('Show QR for phone','Показать QR для телефона'))+btn('qrReadNow',L('Scan QR code','Сканировать QR'))+btn('connect',L('Connection settings','Настройки подключения'))+'</div>');
+}
+async function ctPost(url,fields,timeout=45000){
+ const readOnly=['tgList','list','ping','tgImage'].includes(fields.action);
+ for(let attempt=0;attempt<2;attempt++){
+  let res;
+  try{
+   res=await fetch(url,{method:'POST',credentials:'omit',body:JSON.stringify(fields),signal:AbortSignal.timeout(timeout)});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const payload=await res.text();
+   try{return JSON.parse(payload)}catch{throw Error(L('Expected JSON from Google. Check the web app URL.','Google вернул другой формат. Проверь адрес веб-приложения.'))}
+  }catch(e){
+   if(!(e instanceof TypeError)&&e.name!=='TimeoutError')throw e;
+   if(readOnly&&attempt===0&&navigator.onLine){await new Promise(r=>setTimeout(r,900));continue}
+   const issue=!navigator.onLine?L('Offline','Нет сети'):e.name==='TimeoutError'?L('Timed out','Время ожидания истекло'):L('No response from Google Apps Script','Нет ответа Google Apps Script');
+   throw Error(issue+' ('+fields.action+'). '+(fields.action==='pairClaim'?L('Generate a new code and retry.','Создай новый QR и повтори.'):L('Check the connection and retry.','Проверь соединение и повтори.')))
+  }
+ }
 }
 
 boot();draw();checkPair();tgRefresh();
@@ -2723,4 +2844,28 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 .holiday .bauble2{animation-delay:-3.1s;animation-duration:2.6s}
 @keyframes swayCT{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 }
+body[data-shelftone="0"]{--shelfA:#492642;--shelfB:#30213f;--shelfInk:#ffe0ef;--shelfNum:#ffadd5}
+body[data-shelftone="1"]{--shelfA:#302852;--shelfB:#202647;--shelfInk:#eee9ff;--shelfNum:#c8b3ff}
+body[data-shelftone="2"]{--shelfA:#522c28;--shelfB:#35222d;--shelfInk:#ffead8;--shelfNum:#ffba8d}
+#app :is(.pills .familyLink,button.goVault){background:linear-gradient(118deg,var(--shelfA),var(--shelfB));color:var(--shelfInk);border:1px solid color-mix(in srgb,var(--shelfNum) 20%,transparent);border-radius:14px;min-width:0;font-size:14px;font-weight:600;line-height:1.2;min-height:48px}
+#app .pills .familyLink b{color:var(--shelfNum)}
+#app .front .hub .scan[data-tone="2"]{--two:#ffb5d7;--mist:#732b53;--one:#ffc4e3}
+#app .ctRoot h1{flex:1}#app .ctRoot h1,#app .shelfTitle{font:500 clamp(26px,5.6vw,42px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:10px 0}
+#app .themeBanner{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+#app .themeBanner .jumpCT{font-size:14px;background:#15131dcc;min-height:44px}
+#app #discoverCT{padding:18px 0 42px;border-top:1px solid #ffffff24;margin-top:30px}
+#app #discoverCT #themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app #themes button.ctTheme0{background:linear-gradient(105deg,#071836ee,#327bb552),var(--still) center/cover;color:#c9ecff;letter-spacing:.055em;text-transform:uppercase;font:700 15px system-ui}
+#app #themes button.ctTheme1{font:italic 700 25px Georgia;background:linear-gradient(110deg,#3b0e22ef,#ad476941),var(--still) center/cover;color:#ffd9c6;letter-spacing:-.03em;text-transform:none}
+#app #themes button.ctTheme2{background:linear-gradient(110deg,#25133ded,#8848cc42),var(--still) center/cover;color:#ede2ff;font:650 18px system-ui;letter-spacing:-.03em;text-transform:none}
+#app #themes button.ctTheme1:before{display:none}
+@media(max-width:600px){#app #discoverCT #themes{grid-template-columns:1fr}}
+#tools .ctOptions{display:grid;gap:12px}
+#tools .ctOptions label{display:flex;justify-content:space-between;align-items:center;min-height:50px;background:#ffffff0b;padding:12px;border-radius:14px}
+#tools .ctOptions input{width:24px;height:24px;accent-color:var(--one)}
+#tools .ctOptions button{min-height:50px}
+#dialog #previewSlot{display:grid;place-items:center;aspect-ratio:16/9;min-height:200px;background:center/cover}
+#dialog #previewSlot iframe{width:100%;height:100%;min-height:200px;border:none}
+#dialog .previewTitle{padding:12px 20px}
+#app .previewFlag{font-size:11px;color:var(--one);margin-right:5px}
 </style></html>
