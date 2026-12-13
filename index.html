@@ -1019,6 +1019,19 @@ const ns=PRIVATE?'ct.v2.private.':'ct.v2.';
 const baseOrder=['later','watching','planned','watched','mom'];
 let prefs=load(ns+'prefs',{order:baseOrder.slice(),hidden:[],mine:true,target:'later',second:false});
 let second=load(ns+'second',{}),archive=false,showN=48,personalFilter='',searchSecond='',pendingOnly=false;
+const familyDates=load(ns+'familyDates',{})||{};
+prefs.order=[...prefs.order.filter(k=>k!=='mom'),'mom'];prefs.hidden=prefs.hidden.filter(k=>k!=='mom');
+prefs.mine=true;prefs.second=false;
+function keepSecond(id,state){
+ if(state==='queue'&&!second[id])familyDates[id]={added:Date.now()};
+ if(state==='archive')familyDates[id]={...familyDates[id],archived:Date.now()};
+ second[id]=state
+}
+function dateLine(x){
+ const info=familyDates[x.id]||{};
+ const fmt=t=>Number.isFinite(t)&&Number.isFinite(+new Date(t))?new Date(t).toLocaleDateString(ru?'ru-RU':'en-GB',{day:'numeric',month:'short',year:'numeric'}):L('Unknown','Неизвестно');
+ return '<small class="familyDate">'+L('Added ','Добавлено ')+fmt(info.added)+(archive?'<br>'+L('Archived ','В архиве с ')+fmt(info.archived):'')+'</small>'
+}
 const secondName=()=>L('Second Screen','Второй экран');
 const inQueue=x=>second[x.id]==='queue';
 const inArchive=x=>second[x.id]==='archive';
@@ -1095,7 +1108,7 @@ function ingest(row,owned=false){
 const excluded=load(ns+'independent',{});
 const extraRows=load(ns+'extras',{});
 function storeV2(){
- try{localStorage.setItem(ns+'second',JSON.stringify(second));localStorage.setItem(ns+'prefs',JSON.stringify(prefs));localStorage.setItem(ns+'independent',JSON.stringify(excluded));localStorage.setItem(ns+'extras',JSON.stringify(extraRows));localStorage.setItem(ns+'mine',JSON.stringify(library))}
+ try{localStorage.setItem(ns+'familyDates',JSON.stringify(familyDates));localStorage.setItem(ns+'second',JSON.stringify(second));localStorage.setItem(ns+'prefs',JSON.stringify(prefs));localStorage.setItem(ns+'independent',JSON.stringify(excluded));localStorage.setItem(ns+'extras',JSON.stringify(extraRows));localStorage.setItem(ns+'mine',JSON.stringify(library))}
  catch{$('warn').textContent=L('Local storage full. Changes may not persist.','Память заполнена. Изменения могут не сохраниться.')}
 }
 function boot(){
@@ -1114,7 +1127,8 @@ function boot(){
 }
 function assign(x){
  if(destination().mine&&!m(x))library[x.id]={status:destination().target,added:Date.now()};
- if(destination().second&&!second[x.id])second[x.id]='queue';
+// HIDDEN:  if(destination().second&&!second[x.id])second[x.id]='queue';
+ if(destination().second&&!second[x.id])keepSecond(x.id,'queue');
  if(!m(x)&&destination().second)excluded[x.id]=true;
  if(destination().mine)delete excluded[x.id];
  if(x.raw&&!sourceRows.has(x.id))extraRows[x.id]=x.raw;
@@ -1128,17 +1142,20 @@ function targetInfo(x){
  return [destination().mine?(m(x)?L('Keep current list','Оставить в списке'):status()[destination().target]):'',destination().second?(inArchive(x)?L('Already downloaded. Archive unchanged.','Уже скачано. Останется в архиве.'):secondName()):''].filter(Boolean).join(' + ')
 }
 function familyButton(x,i){
- if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore only from Watched.','Второй экран — в архиве. Вернуть можно только из «Просмотренных».')+'</small>';
+// HIDDEN:  if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore only from Watched.','Второй экран — в архиве. Вернуть можно только из «Просмотренных».')+'</small>';
+ if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore from Archive.','Второй экран — в архиве. Вернуть можно только из архива.')+'</small>';
  return inQueue(x)?'<small>'+L('In Second Screen queue','В очереди второго экрана')+'</small>':btn('forher:'+i,'+ '+secondName());
 }
 function family(){
  const active=entries.filter(inQueue),past=entries.filter(inArchive);
  const list=(archive?past:active).filter(x=>names(x).some(n=>clean(n).includes(clean(searchSecond))));
 // HIDDEN:  return '<div class="row">'+btn('catalog',L('← Collection','← Коллекция'))+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
- return '<div class="row">'+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
+// HIDDEN:  return '<div class="row">'+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('To download','Нужно скачать')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Watched','Просмотренные')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
+ return '<div class="row">'+btn('addher',L('+ Add here','+ Добавить сюда'),'hot')+'</div><h1>'+secondName()+'</h1><div class="row">'+btn('queue',L('Active','Актуальные')+' <b>'+active.length+'</b>','',!archive)+btn('archive',L('Archive','Архив')+' <b>'+past.length+'</b>','',archive)+'</div><input id="familyQ" type="search" placeholder="'+L('Search here','Найти в разделе')+'" value="'+esc(searchSecond)+'"><div id="familyList">'+familyRows(list)+'</div>'
 }
 function familyRows(list){
- return list.map(x=>'<article class="item family"><img loading="lazy" src="'+poster(x.id)+'" alt=""><div><h3>'+heading(x)+'</h3><small>'+meta(x)+'</small></div><div class="row">'+(archive?btn('restore:'+idx(x),L('Return to queue','Вернуть в очередь')):btn('downloaded:'+idx(x),L('Downloaded ✓','Скачал ✓'),'hot'))+'</div></article>').join('')||'<p class="empty">'+(archive?L('No downloads yet.','Пока нет скачанных фильмов.'):L('Nothing to download.','Скачивать пока нечего.'))+'</p>'
+// HIDDEN:  return list.map(x=>'<article class="item family"><img loading="lazy" src="'+poster(x.id)+'" alt=""><div><h3>'+heading(x)+'</h3><small>'+meta(x)+'</small></div><div class="row">'+(archive?btn('restore:'+idx(x),L('Return to queue','Вернуть в очередь')):btn('downloaded:'+idx(x),L('Downloaded ✓','Скачал ✓'),'hot'))+'</div></article>').join('')||'<p class="empty">'+(archive?L('No downloads yet.','Пока нет скачанных фильмов.'):L('Nothing to download.','Скачивать пока нечего.'))+'</p>'
+ const field=archive?'archived':'added';return list.slice().sort((a,b)=>(familyDates[b.id]?.[field]||0)-(familyDates[a.id]?.[field]||0)).map(x=>'<article class="item family"><img loading="lazy" src="'+poster(x.id)+'" alt=""><div><h3>'+heading(x)+'</h3><small>'+meta(x)+'</small>'+dateLine(x)+'</div><div class="row">'+(archive?btn('restore:'+idx(x),L('Restore','Вернуть')):btn('downloaded:'+idx(x),L('Archive','В архив'),'hot'))+'</div></article>').join('')||'<p class="empty">'+(archive?L('Archive is empty.','Архив пуст.'):L('Nothing to download.','Скачивать пока нечего.'))+'</p>'
 }
 function shelfBlock(){
  const labels={...status(),mom:secondName()};
@@ -1148,7 +1165,8 @@ function shelfBlock(){
 }
 function configure(){
  const labels={...status(),mom:secondName()};
- pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><label><input id="toMine" type="checkbox" '+(prefs.mine?'checked':'')+'> '+L('My Collection','Моя коллекция')+'</label><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><label><input type="checkbox" id="toHer" '+(prefs.second?'checked':'')+'> '+L('Add to download queue','Добавлять в очередь скачивания')+'</label><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
+// HIDDEN:  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><label><input id="toMine" type="checkbox" '+(prefs.mine?'checked':'')+'> '+L('My Collection','Моя коллекция')+'</label><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><label><input type="checkbox" id="toHer" '+(prefs.second?'checked':'')+'> '+L('Add to download queue','Добавлять в очередь скачивания')+'</label><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
+ pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.filter(k=>k!=='mom').map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
@@ -1164,15 +1182,16 @@ function configure(){
    b.innerHTML=ctIcon(a)+'<span>'+title+'</span>';panel.append(b)
  }
  oldRow.hidden=true;tool.append(panel);
- $('toHer').parentElement.insertAdjacentHTML('afterend','<small>'+L('New titles you approve will appear in Second Screen. You download them yourself.','После подтверждения новые фильмы появятся в разделе «Второй экран». Скачивать их нужно вручную.')+'</small>');
+// HIDDEN:  $('toHer').parentElement.insertAdjacentHTML('afterend','<small>'+L('New titles you approve will appear in Second Screen. You download them yourself.','После подтверждения новые фильмы появятся в разделе «Второй экран». Скачивать их нужно вручную.')+'</small>');
  const list=$('sortShelves');let moving;
  list.onpointerdown=e=>{if(!e.target.matches('.grab'))return;moving=e.target.parentNode;list.setPointerCapture(e.pointerId);moving.classList.add('moving')};
  list.onpointermove=e=>{if(!moving)return;const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sort]');if(!to||to===moving)return;const r=to.getBoundingClientRect();list.insertBefore(moving,e.clientY>r.top+r.height/2?to.nextSibling:to)};
  list.onpointerup=list.onpointercancel=()=>{moving?.classList.remove('moving');moving=null};
  list.onclick=e=>{const b=e.target;if(!b.dataset.move)return;const el=b.parentNode;if(b.dataset.move==='1')el.nextElementSibling?.after(el);else el.previousElementSibling?.before(el)};
  $('savePrefs').onclick=()=>{
-  if(!$('toMine').checked&&!$('toHer').checked){$('bad').textContent=L('Choose a destination.','Выбери раздел.');return}
-  const els=[...list.children];prefs={order:els.map(el=>el.dataset.sort),hidden:els.filter(el=>!el.querySelector('input').checked).map(el=>el.dataset.sort),mine:$('toMine').checked,second:$('toHer').checked,target:tool.querySelector(':checked[name=dest]').value};
+// HIDDEN:   if(!$('toMine').checked&&!$('toHer').checked){$('bad').textContent=L('Choose a destination.','Выбери раздел.');return}
+// HIDDEN:   const els=[...list.children];prefs={order:els.map(el=>el.dataset.sort),hidden:els.filter(el=>!el.querySelector('input').checked).map(el=>el.dataset.sort),mine:$('toMine').checked,second:$('toHer').checked,target:tool.querySelector(':checked[name=dest]').value};
+  const els=[...list.children];prefs={order:[...els.map(el=>el.dataset.sort),'mom'],hidden:els.filter(el=>!el.querySelector('input').checked).map(el=>el.dataset.sort),mine:true,second:false,target:tool.querySelector(':checked[name=dest]').value};
   if(prefs.hidden.includes(filters.shelf))filters.shelf='';save();tool.close();draw()
  }
 }
@@ -1231,7 +1250,8 @@ function syncUI(){
  const el=document.querySelector('#app [data-a="sync"]');
  if(!el)return;
  el.disabled=syncing;el.setAttribute('aria-busy',String(syncing));
- el.innerHTML=ctIcon('sync')+esc(syncLabel||L('Sync','Обновить'))
+// HIDDEN:  el.innerHTML=ctIcon('sync')+esc(syncLabel||L('Sync','Обновить'))
+ el.title=syncLabel||L('Sync','Обновить');el.setAttribute('aria-label',el.title);el.innerHTML=ctIcon('sync')+esc(syncLabel||L('Sync','Обновить'))
 }
 function sheetSetup(){
  const c=load('ct.settings',{})||{};
@@ -1363,7 +1383,8 @@ function exists(x){
 function badges(x){
  const a=[];
  if(m(x)&&!forceFamily)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
- if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Watched','Просмотренные'):L('To download','Нужно скачать')));
+// HIDDEN:  if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Watched','Просмотренные'):L('To download','Нужно скачать')));
+ if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Archive','Архив'):L('Active','Актуальные')));
  return a.map(t=>'<span class="existing">'+t+'</span>').join('')
 }
 function matchCard(q,j){
@@ -1390,7 +1411,8 @@ function cards(rows){
 function transfer(){
  const mineOut={};
  for(const x of entries)if(m(x)&&!m(x).pending)mineOut[x.id]=m(x).status;
- const data=JSON.stringify({format:'CinemaTheatre-v2',mine:mineOut,second});
+// HIDDEN:  const data=JSON.stringify({format:'CinemaTheatre-v2',mine:mineOut,second});
+ const data=JSON.stringify({format:'CinemaTheatre-v2',mine:mineOut,second,familyDates});
  const a=document.createElement('a');a.download='CinemaTheatre-shelves.json';a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 async function recover(file){
@@ -1405,7 +1427,8 @@ async function recover(file){
   pop(L('Import lists','Перенести распределение'),'<p>'+L('Personal','Личные')+' '+personal.length+'</p><p>'+secondName()+' '+familyIn.length+'</p><p>'+L('Unmatched or already assigned','Не найдены или уже распределены')+' '+skipped+'</p><p>'+L('Existing choices and archives stay unchanged.','Уже выбранные списки и архив не изменятся.')+'</p><button id="applyFile">'+L('Import','Перенести')+'</button>');
   $('applyFile').onclick=()=>{
    for(const x of personal){m(x).pending=false;m(x).status=d.mine[x.id]}
-   for(const x of familyIn)second[x.id]=d.second[x.id];
+// HIDDEN:    for(const x of familyIn)second[x.id]=d.second[x.id];
+   for(const x of familyIn){second[x.id]=d.second[x.id];const t=d.familyDates?.[x.id];if(t)familyDates[x.id]={added:t.added,archived:t.archived}}
    save();tool.close();draw()
   }
  }catch{$('bad').textContent=L('Invalid file','Неверный файл')}
@@ -1458,6 +1481,11 @@ function draw(){
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
+ if(view==='home'){
+  $('head').querySelector('.lang').insertAdjacentHTML('beforebegin',footer2());
+  $('head').querySelectorAll('.foot button').forEach(el=>{el.title=el.textContent;el.setAttribute('aria-label',el.title)});
+  syncUI()
+ }
  $('screen').innerHTML=({home,review,done,later:organize,catalog,family,inbox,tgPanel})[view]();
  if(tgPost&&view==='done'){
    $('screen').innerHTML='<section class="caught"><h2>'+L('Suggestions checked','Варианты проверены')+'</h2><p>'+L('Mark this post reviewed to remove it from Inbox.','Нажми «Разобрано», чтобы убрать пост из входящих.')+'</p></section>';
@@ -1521,6 +1549,7 @@ const marks=()=>[winterMark()];
 // HIDDEN:  ic('<path d="M4 3l8 13-8 13h8l8-13-8-13z" stroke="none" fill="var(--one)"/><path d="M16 3l8 13-8 13h7l8-13-8-13z" stroke="none" fill="var(--two)"/>')+'<span style="font-weight:500">Cinema<strong>Theatre</strong></span>'];
 
 const tool=$('tools');
+tool.addEventListener('close',()=>{if(view==='home'&&!tool.open)observeCovers()});
 function pop(title,body){
  stopCover();
  tool.innerHTML='<header><h3>'+title+'</h3><button data-close aria-label="'+L('Close','Закрыть')+'">×</button></header>'+body;
@@ -1651,12 +1680,14 @@ function home(){
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-amber="'+amberText+'"><button class="toneSwitch" data-a="tone" aria-label="'+toneName()+'" title="'+toneName()+'"><span></span></button><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
- return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+spotlight()+'</div>';
+// HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+spotlight()+'</div>';
+ return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
 }
 function inputMode(text=draft){
  draft=text;manual=true;demo=false;go('home');$('draft').focus();
 }
 function preview(text,blocked=false){
+ stopCover();$('preview').addEventListener('close',()=>{if(view==='home')observeCovers()},{once:true});
  clip=text;
  const d=$('preview');
  const zone=document.querySelector('.textZone');
@@ -1913,15 +1944,19 @@ document.onclick=async e=>{
  case 'stories':return stories();
  case 'stopCT':return stopCover();
  case 'coverPlay':return playInline(i,false);
- case 'railNext':case 'railPrev':{const el=$('spotRail');el.scrollBy({left:(b.dataset.a==='railNext'?1:-1)*(el.firstElementChild.offsetWidth+10),behavior:'smooth'});return}
+// HIDDEN:  case 'railNext':case 'railPrev':{const el=$('spotRail');el.scrollBy({left:(b.dataset.a==='railNext'?1:-1)*(el.firstElementChild.offsetWidth+10),behavior:'smooth'});return}
+ case 'railNext':case 'railPrev':{const el=$('spotRail');stepRail(el,a==='railNext'?1:-1);return}
  case 'playClip':return startClip(i);
  case 'online':return onlineSearch();
 // HIDDEN:  case 'second':case 'queue':case 'archive':archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
  case 'second':case 'queue':case 'archive':if(view!=='family')return visit('family');archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
  case 'addher':clearDraft();forceFamily=true;return go('home');
- case 'downloaded':if(inQueue(entries[i]))second[entries[i].id]='archive';save();break;
- case 'restore':if(view==='family'&&archive&&inArchive(entries[i]))second[entries[i].id]='queue';save();break;
- case 'forher':if(!second[entries[i].id])second[entries[i].id]='queue';save();film(i);draw();return;
+// HIDDEN:  case 'downloaded':if(inQueue(entries[i]))second[entries[i].id]='archive';save();break;
+ case 'downloaded':if(inQueue(entries[i]))keepSecond(entries[i].id,'archive');save();break;
+// HIDDEN:  case 'restore':if(view==='family'&&archive&&inArchive(entries[i]))second[entries[i].id]='queue';save();break;
+ case 'restore':if(view==='family'&&archive&&inArchive(entries[i]))keepSecond(entries[i].id,'queue');save();break;
+// HIDDEN:  case 'forher':if(!second[entries[i].id])second[entries[i].id]='queue';save();film(i);draw();return;
+ case 'forher':if(!second[entries[i].id])keepSecond(entries[i].id,'queue');save();film(i);draw();return;
  case 'replace':queue[i].i=+v;alt=-1;queue=combine(queue);break;
  case 'moreGrid':showN+=48;results();return;
  case 'moreLater':showN+=48;$('pendingList').innerHTML=pendingRows();return;
@@ -2232,7 +2267,8 @@ async function pairCamera(){
 }
 
 // HIDDEN: boot();draw();checkPair();tgRefresh();
-const videoPrefs=load('ct-preview-settings',{enabled:true,auto:false});
+// HIDDEN: const videoPrefs=load('ct-preview-settings',{enabled:true,auto:false});
+const videoPrefs=load('ct-preview-settings',{enabled:true,auto:true});
 const ranks=new Map();
 function rank(x){if(!ranks.has(x.id))ranks.set(x.id,Math.random());return ranks.get(x.id)}
 function mix(a,b){return rank(a)-rank(b)}
@@ -2252,12 +2288,16 @@ function playCover(x){return videoPrefs.enabled&&clipFor(x)?btn('coverPlay:'+idx
 function spotlight(){
  const pool=entries.filter(m).sort(mix);
  if(!pool.length)return '';
- const clips=videoPrefs.enabled?pool.filter(clipFor).slice(0,4):[];
+// HIDDEN:  const clips=videoPrefs.enabled?pool.filter(clipFor).slice(0,4):[];
+ const clips=videoPrefs.enabled?pool.filter(clipFor).slice(0,10):[];
  const items=[...new Set([...clips,...pool.slice(0,10)])].slice(0,10);
- return '<section class="spot"><div class="spotTop"><strong>'+L('Spotlight','В центре внимания')+'</strong>'+(clips.length?btn('stories',L('▶ Stories','▶ Истории'),'storyKey'):'')+btn('railPrev','←')+btn('railNext','→')+'</div><div id="spotRail">'+items.map(x=>'<article class="spotCard" style="background-image:linear-gradient(0deg,#07070bf5,transparent 90%),url('+r(x).bg+')">'+btn('film:'+idx(x),heading(x),'spotName')+playCover(x)+'</article>').join('')+'</div></section>'
+// HIDDEN:  return '<section class="spot"><div class="spotTop"><strong>'+L('Spotlight','В центре внимания')+'</strong>'+(clips.length?btn('stories',L('▶ Stories','▶ Истории'),'storyKey'):'')+btn('railPrev','←')+btn('railNext','→')+'</div><div id="spotRail">'+items.map(x=>'<article class="spotCard" style="background-image:linear-gradient(0deg,#07070bf5,transparent 90%),url('+r(x).bg+')">'+btn('film:'+idx(x),heading(x),'spotName')+playCover(x)+'</article>').join('')+'</div></section>'
+ const ctl=(a,label)=>btn(a,'<span aria-hidden="true">'+(a==='railPrev'?'‹':'›')+'</span>').replace('<button','<button aria-label="'+label+'"');
+ return '<section class="spot"><div class="spotTop"><strong>'+L('Spotlight','В фокусе')+'</strong>'+(clips.length?btn('stories',ctIcon('videoSettings')+L('Stories','Истории'),'storyKey'):'')+ctl('railPrev',L('Previous','Назад'))+ctl('railNext',L('Next','Далее'))+'</div><div id="spotRail">'+items.map(x=>'<article class="spotCard"><div class="spotVideo" data-film="'+idx(x)+'">'+btn('film:'+idx(x),'<img src="'+r(x).bg+'" alt="'+esc(name(x))+'">','stillBtn')+'</div>'+btn('film:'+idx(x),'<img src="'+poster(x.id)+'" alt=""><span>'+heading(x)+'<small>'+meta(x)+'</small></span><i>›</i>','spotInfo')+'</article>').join('')+'</div></section>'
 }
 let observerCT,playingCT;
-function stopCover(){playingCT?.nextElementSibling?.remove();playingCT?.remove();playingCT=null}
+// HIDDEN: function stopCover(){playingCT?.nextElementSibling?.remove();playingCT?.remove();playingCT=null}
+function stopCover(){if(playingCT?.nextElementSibling?.classList.contains('stopCT'))playingCT.nextElementSibling.remove();playingCT?.remove();playingCT=null}
 function playInline(i,auto){
  const target=document.querySelector('[data-a="coverPlay:'+i+'"]')?.closest('.spotCard,.hero');
  if(!target||!videoPrefs.enabled||!clipFor(entries[i]))return;
@@ -2265,8 +2305,46 @@ function playInline(i,auto){
  const frame=playingCT=document.createElement('iframe');frame.className='coverPlayer';
  fillFrame(frame,entries[i],auto);target.append(frame);target.insertAdjacentHTML('beforeend',btn('stopCT','×','stopCT'))
 }
+function stepRail(el,step){
+ const w=el.firstElementChild.offsetWidth+10,n=el.children.length;
+ el.scrollTo({left:((Math.round(el.scrollLeft/w)+step+n)%n)*w,behavior:'smooth'})
+}
+function watchRail(el){
+ let timer;
+ function update(){
+  if(!el.isConnected||!videoPrefs.auto||!videoPrefs.enabled||document.hidden||!navigator.onLine||document.querySelector('dialog[open]'))return;
+  const card=el.children[Math.round(el.scrollLeft/(el.firstElementChild.offsetWidth+10))];
+  const slot=card?.querySelector('.spotVideo');
+  if(!slot)return;
+  const box=slot.getBoundingClientRect();
+  if(Math.min(box.bottom,innerHeight)-Math.max(box.top,0)<box.height*.55){stopCover();return}
+  if(playingCT&&slot.contains(playingCT))return;
+  stopCover();
+  const x=entries[+slot.dataset.film];if(!clipFor(x))return;
+  const frame=playingCT=document.createElement('iframe');
+  frame.className='spotFrame';fillFrame(frame,x,true);
+  frame.src+='&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  slot.append(frame);
+  const fallback=()=>{if(frame===playingCT)stopCover()};
+  const timeout=setTimeout(()=>{if(!frame.classList.contains('ready'))fallback()},10000);
+  loadPlayer().then(()=>{
+   if(frame!==playingCT)return;
+   new YT.Player(frame,{events:{
+    onReady:e=>{if(playingCT===frame){e.target.mute();e.target.playVideo()}},
+    onStateChange:e=>{if(playingCT!==frame)return;
+     if(e.data===1){clearTimeout(timeout);frame.classList.add('ready')}
+     if(e.data===0){fallback();if(el.children.length>1)stepRail(el,1)}
+    },onAutoplayBlocked:fallback,onError:fallback
+   }})
+  }).catch(fallback)
+ }
+ el.onscroll=()=>{clearTimeout(timer);timer=setTimeout(update,160)};
+ observerCT=new IntersectionObserver(update,{threshold:[0,.55,.65,1]});observerCT.observe(el);
+ update()
+}
+
 function observeCovers(){
- observerCT?.disconnect();stopCover();
+ observerCT?.disconnect();stopCover();if($('spotRail')){watchRail($('spotRail'));return}
  if(!window.IntersectionObserver)return;
  observerCT=new IntersectionObserver(changes=>{
  for(const change of changes){
@@ -2339,7 +2417,7 @@ function stories(){
  modal.onkeydown=e=>{if(e.key==='ArrowRight')show(1);if(e.key==='ArrowLeft')show(-1)};
  const pause=()=>{if(document.hidden)player?.pauseVideo?.()};
  document.addEventListener('visibilitychange',pause);
- modal.onclose=()=>{end();document.removeEventListener('visibilitychange',pause);modal.remove()};
+ modal.onclose=()=>{end();document.removeEventListener('visibilitychange',pause);modal.remove();if(!$('dialog').open)observeCovers()};
  modal.showModal();show(0)
 }
 
@@ -2348,12 +2426,13 @@ function clipFor(x){
  const raw=String(row.youtube_id||row.trailer_url||r(x).video||'');
  return raw.match(/^(?:https:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/)))?([A-Za-z0-9_-]{11})(?:[?&].*)?$/)?.[1]
 }
+$('dialog').addEventListener('close',()=>{if(view==='home')observeCovers()});
 function videoSettings(){
  stopCover();
- tool.addEventListener('close',observeCovers,{once:true});
+// HIDDEN: tool.addEventListener('close',observeCovers,{once:true});
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Trailers play through YouTube when a title has a video link.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
-// HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Look for ▶ on Home, Tonight and movie cards. YouTube plays here. IMDb opens separately.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
- pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Look for ▶ on Home, Tonight and movie cards. YouTube plays here. IMDb opens separately.','Ищи ▶ на главной, в «На вечер» и в карточках. YouTube играет здесь, IMDb открывается отдельно.')+'</small></div>');
+// HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
+ pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','На главной трейлеры идут по очереди. Нажми на постер под видео, чтобы открыть карточку. IMDb открывается отдельно.')+'</small></div>');
  const v=$('ctVideos'),a=$('ctAuto');v.checked=videoPrefs.enabled;a.checked=videoPrefs.auto;a.disabled=!v.checked;
 // HIDDEN:  v.onchange=a.onchange=()=>{a.disabled=!v.checked;videoPrefs.enabled=v.checked;videoPrefs.auto=a.checked;put('ct-preview-settings',videoPrefs);if(view==='catalog')draw()}
  v.onchange=a.onchange=()=>{a.disabled=!v.checked;videoPrefs.enabled=v.checked;videoPrefs.auto=a.checked;put('ct-preview-settings',videoPrefs);if(view==='catalog'||view==='home')draw()}
@@ -3082,4 +3161,50 @@ body #preview{box-sizing:border-box;padding:clamp(15px,4vw,24px)}
 #preview #clipbody button{border:1px solid #ffffff24;border-radius:14px;min-height:45px;padding:8px 13px;background:#ffffff09;color:#f8f2ef;font-weight:600}
 #preview #clipbody button.hot,#preview #clipbody button[data-a=editClip]:last-child{margin-left:auto;background:var(--pasteColor,#ffb193);color:#211821;border-color:#fff5;font-weight:750}
 @media(max-width:370px){#preview #clipbody button.hot{width:100%}#preview #clipbody button{flex-grow:1}}
+/* SPOT6 */#app #head .foot{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 auto}
+#app #head .foot button,#app #head .lang{display:grid;place-items:center;min-height:42px;width:42px;height:42px;padding:0;gap:0;min-width:42px;border-radius:50%;border:1px solid #ffffff20;background:#ffffff09;color:#f6edef}
+#app #head .foot button{font-size:0;line-height:0;grid-template-rows:100% 0}
+#app #head .foot [data-a=config]{color:#ffb198}
+#app #head .foot [data-a=videoSettings]{color:#d1bafa}
+#app #head .brand{min-width:0;flex-shrink:1}
+#app .front .spot{margin:0 0 14px}
+#app .spotTop{flex-wrap:nowrap;gap:6px;margin:0 0 7px}
+#app .spotTop strong{font-size:clamp(15px,4vw,20px);line-height:1.04}
+#app .spotTop button:not(.storyKey){display:grid;place-items:center;width:40px;height:40px;min-height:40px;border-radius:50%;font:26px/1 Arial;padding:0 0 3px;background:#ffffff0b}
+#app .spotTop button.storyKey{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:max-content;width:auto;padding:0 14px;min-height:40px;border-radius:30px;font-size:14px;white-space:nowrap;background:#ffc4a916;color:#ffc4a9;border:1px solid #ffc4a938}
+#app .spotTop .storyKey svg{width:17px}
+#app #spotRail{grid-auto-columns:100%;width:100%;gap:10px}
+#app .spotCard{display:block;position:relative;min-width:0;aspect-ratio:auto;padding:0;min-height:0;background:#1f1e26;border-radius:19px}
+#app .spotVideo{position:relative;width:100%;height:clamp(200px,28vw,370px);overflow:hidden}
+#app .spotVideo .stillBtn,#app .spotFrame{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}
+#app .spotVideo .stillBtn img{display:block;width:100%;height:100%;object-fit:cover}
+#app .spotFrame:not(.ready){opacity:0;pointer-events:none}
+#app .spotInfo{display:flex;align-items:center;width:100%;gap:14px;text-align:left;background:transparent;border:0;border-radius:0;min-height:0;padding:9px 16px;color:#fff4ea}
+#app .spotInfo img{width:46px;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+#app .spotInfo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,3vw,24px);letter-spacing:-.4px}
+#app .spotInfo small{display:block;color:#bdb9c8;font-size:13px;font-weight:450;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+#app .spotInfo i{margin-left:auto;font:27px/1 Arial;color:#ffba96}
+#app .front .shelfbar{margin:14px 0}
+#app .front .lead{display:none}
+#app .familyDate{display:block;margin-top:8px;color:#ecbf9e;font-size:13px}
+#ctStories footer{display:grid;grid-template-columns:44px 1fr 1fr 44px}
+#ctStories footer button{padding:4px;line-height:1.1;min-width:0}
+#ctStories :is(#sNext,#sPrev,#sExit){border-radius:50%;font-size:20px}
+@media(max-width:700px){
+ #app #head,#app #head .foot{gap:3px}
+ #app #head .brand svg.holiday{max-width:100%;width:155px}
+ #app #head .brand{max-width:calc(100% - 180px);padding:0}
+ #app .spotVideo{height:clamp(200px,51vw,280px)}
+ #app .spotInfo{padding:7px 12px;gap:10px}
+ #app .spotInfo img{width:35px}
+ #app .front .spot{margin-bottom:9px}
+ #app .front .hub{margin-top:9px;gap:9px}
+ #app .front .hub .zone:not(:has(textarea)),#app .front:has(.tgbar) .hub .zone:not(:has(textarea)){height:clamp(132px,calc(50svh - 243px),221px);min-height:0;padding:9px 13px;gap:2px;display:flex;flex-direction:column}
+ #app .front .hub .zone h2{margin:0;font-size:17px}
+ #app .front .hub .zone :is(.paper,.display){min-height:0;flex:1}
+ #app .front .hub .zone .primary{min-height:44px;flex-shrink:0;padding:5px;width:100%;font-size:16px}
+ #app .front .hub .zone .space{display:none}
+ #app .front .shelfbar{margin:10px 0}
+}
+@media(max-width:370px){#app .spotTop button.storyKey{padding:0 9px}#app .spotTop .storyKey svg{display:none}}
 </style></html>
