@@ -1163,7 +1163,8 @@ function configure(){
 function pendingPage(){
  const pending=entries.filter(x=>m(x)?.pending);
  const pool=entries.filter(x=>m(x)?.status==='later'&&(!pendingOnly||m(x).pending)).sort((a,b)=>m(b).added-m(a).added);
- return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'hot')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'hot')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+ return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'softVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
 }
 function pendingRows(pool=entries.filter(x=>m(x)?.status==='later'&&(!pendingOnly||m(x).pending))){
  const a=pool.filter(x=>!personalFilter||names(x).some(n=>clean(n).includes(clean(personalFilter))));
@@ -1193,13 +1194,42 @@ async function request(action,fields={}){
  if(!res.ok)throw Error('HTTP '+res.status);
  const data=await res.json();if(!data.ok)throw Error(data.error||'API error');return data
 }
+// HIDDEN: async function refreshRows(){
+// HIDDEN:  $('warn').textContent=L('Loading…','Загрузка…');
+// HIDDEN:  try{
+// HIDDEN:   const {rows}=await request('list');
+// HIDDEN:   if(!Array.isArray(rows)||!rows.length)throw Error(L('Empty response','Пустой ответ'));
+// HIDDEN:   rows.forEach(row=>ingest(row,true));put('ct.rows',rows);save();draw();$('warn').textContent=L('Loaded ','Загружено ')+rows.length;
+// HIDDEN:  }catch(e){$('warn').textContent=e.message}
+// HIDDEN: }
+let syncing=false,syncLabel='',syncTimer;
+function syncUI(){
+ const el=document.querySelector('#app [data-a="sync"]');
+ if(!el)return;
+ el.disabled=syncing;el.setAttribute('aria-busy',String(syncing));
+ el.innerHTML=ctIcon('sync')+esc(syncLabel||L('Sync','Обновить'))
+}
 async function refreshRows(){
- $('warn').textContent=L('Loading…','Загрузка…');
+ if(syncing)return;
+ syncing=true;clearTimeout(syncTimer);syncLabel=L('Syncing…','Загрузка…');syncUI();
+ $('warn').textContent='';tgRefresh();
  try{
   const {rows}=await request('list');
   if(!Array.isArray(rows)||!rows.length)throw Error(L('Empty response','Пустой ответ'));
-  rows.forEach(row=>ingest(row,true));put('ct.rows',rows);save();draw();$('warn').textContent=L('Loaded ','Загружено ')+rows.length;
- }catch(e){$('warn').textContent=e.message}
+  const unique=new Set();
+  for(const row of rows){const x=ingest(row,true);if(x)unique.add(x.id)}
+  localStorage.setItem('ct.rows',JSON.stringify(rows));save();
+  if($('warn').textContent)throw Error($('warn').textContent);
+  if(view==='home'&&!manual)draw();
+  syncLabel=L('Synced','Готово');
+  const note=L('Rows: ','Строк: ')+rows.length+L('   Titles: ','   Карточек: ')+unique.size;
+  $('warn').textContent=note;window.dispatchEvent(new CustomEvent('ct-sync',{detail:note}))
+ }catch(e){
+  syncLabel=L('Retry','Повторить');
+  $('warn').textContent=e.message;window.dispatchEvent(new CustomEvent('ct-sync',{detail:e.message}))
+ }finally{
+  syncing=false;syncUI();syncTimer=setTimeout(()=>{syncLabel='';syncUI()},5000)
+ }
 }
 async function onlineSearch(){
  const activePost=tgPost;
@@ -1441,7 +1471,8 @@ function banner(x,plans){
  return '<section class="hero style'+layout+'" style="--bg:url('+r(x).bg+')"><div class="topline"><small>'+L('TONIGHT','НА ВЕЧЕР')+'</small><div class="switch">'+toggle+'</div></div><div class="titling"><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p></div>'+(layout?'<img src="'+poster(x.id)+'" alt="">':'')+'<div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Next pick →','Ещё вариант →')):'')+'</div></section>'
 }
 function collections(f){
- return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" aria-pressed="'+(f.theme===i)+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+// HIDDEN:  return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" aria-pressed="'+(f.theme===i)+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+ return '<div class="chapter"><h2>'+L('Collections','Подборки')+'</h2></div><div id="themes">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
 }
 function pickers(parent){
  parent.querySelectorAll('select:not([hidden])').forEach(sel=>{
@@ -1613,13 +1644,24 @@ const stars=x=>{const [k,v]=r(x).scores;return '<span class="stars">'+(v?'IMDb '
 // HIDDEN: const meta=x=>duration(x)+' / '+x.genres.map(genre).join(' / ');
 // HIDDEN: const meta=x=>duration(x)+'　'+x.genres.map(genre).join(', ');
 const meta=x=>esc([duration(x),x.genres.map(genre).join(', ')].filter(Boolean).join('　'));
+let themeParent=null;
+function leaveTheme(){
+ const back=themeParent;themeParent=null;filters=back?.filters||{};showN=back?.n||48;
+ go('catalog');scrollTo(0,back?.y||0)
+}
+window.addEventListener('popstate',()=>{if(view==='catalog'&&filters.theme!=null)leaveTheme()});
+function themeHeader(i){
+ const list=themes();
+ return '<div class="themeNav">'+btn('themeBack',L('← My Collection','← Моя коллекция'),'softVault')+'<div>'+list.map(([name],j)=>j===i?'':btn('theme:'+j,esc(name))).join('')+'</div></div><div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(list[i][0])+'</h2></div>'
+}
 function catalog(){
 // HIDDEN:  const all=entries.filter(m), plans=all.filter(x=>m(x).status==='planned'),x=plans[roll%plans.length],f=filters;
  const all=entries.filter(m),up=all.filter(x=>m(x).status==='planned'),plans=up.length?up:all.filter(x=>idx(x)<11&&m(x).pending),x=plans[roll%plans.length],f=filters;
  const sel=(key,label,values)=>'<select data-key="'+key+'" aria-label="'+label+'">'+opt('',f[key],label)+values.map(([k,t])=>opt(String(k),f[key],t)).join('')+'</select>';
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+later()+[1,2,3].map(n=>btn('mode:'+n,'V'+n,'lang',mode===n)).join('')+'</div>'+
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+later()+modes()+'</div>'+
- return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
+// HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
+ return (f.theme!=null?themeHeader(f.theme):'<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · WATCHLIST','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+esc(name(x))+'</h1><p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · UP NEXT','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT / UP NEXT','НА ВЕЧЕР / ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
@@ -1627,7 +1669,8 @@ function catalog(){
  shelfBlock()+
 // HIDDEN:  (mode===3?'<details '+(f.theme!=null?'open':'')+'><summary>'+L('Collections','Тематические подборки')+'</summary><div id="themes" class="row">'+themes().map(([n,ids],i)=>'<button data-a="theme:'+i+'" aria-pressed="'+(f.theme===i)+'" style="--still:url('+db[ids[0]].bg+')">'+n+'</button>').join('')+'</div></details>':'')+
 // HIDDEN:  collections(f)+
- collections(f)+banner(x,plans)+
+// HIDDEN:  collections(f)+banner(x,plans)+
+ collections(f)+banner(x,plans))+
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('For Mom','Для мамы')}).map(([k,v])=>btn('shelf:'+k,v+' · '+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length,'',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My Collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('For Mom','Для мамы')}).map(([k,v])=>btn('shelf:'+k,v+' · '+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length,'',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My Collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('For Mom','Для мамы')}).map(([k,v])=>btn('shelf:'+k,v+' / '+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length,'',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
@@ -1764,10 +1807,19 @@ document.onclick=async e=>{
  case 'layout':layout=i;put('ct-layout',i);break;
  case 'mode':mode=i;break;
  case 'reroll':roll++;break;
- case 'theme':filters.theme=filters.theme===i?null:i;break;
+// HIDDEN:  case 'theme':filters.theme=filters.theme===i?null:i;break;
+ case 'theme':{
+  if(filters.theme==null){
+   themeParent={filters:{...filters},y:scrollY,n:showN};
+   history.pushState({ctTheme:true},'',location.href)
+  }
+  filters={theme:i};showN=48;return go('catalog')
+ }
+ case 'themeBack':if(history.state?.ctTheme)history.back();else leaveTheme();return;
  case 'shelf':if(k==='mom')filters.mom=!filters.mom;else filters.shelf=filters.shelf===k?'':k;break;
  case 'filters':filters.open=!filters.open;break;
- case 'reset':filters={};break;
+// HIDDEN:  case 'reset':filters={};break;
+ case 'reset':filters=filters.theme==null?{}:{theme:filters.theme};break;
  }
  draw();
 };
@@ -1903,6 +1955,7 @@ function play(e,frames,ms,delay=0){
  if(!e?.animate||level()==='off')return;
  return e.animate(frames,{duration:vivid()?ms:Math.min(190,ms),delay:vivid()?delay:0,fill:'backwards',easing:ease});
 }
+window.addEventListener('ct-sync',e=>showToast(e.detail));
 function showToast(t){
  clearTimeout(timer);const e=$('flash');e.textContent=t;
  play(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],280);
@@ -2203,7 +2256,8 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #themes button:last-child:before{content:'';position:absolute;inset:-40% 5% -40% 50%;background:repeating-radial-gradient(ellipse,#ad8aff55 0 1px,transparent 2px 9px);transform:rotate(25deg);z-index:-1}
 #themes b{font:700 14px Manrope}
 #app #themes button[aria-pressed=true]{border:0;box-shadow:inset 0 -4px var(--one)}
-#themes button[aria-pressed=true] b:before{content:'✓  '}
+/* HIDDEN: #themes button[aria-pressed=true] b:before{content:'✓  '} */
+
 #total,.pills b{color:var(--one);font-weight:700}
 #app .pills button{border:0;min-height:44px}
 #app .facets:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -2382,4 +2436,13 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #app .front .zone:not(.scan){--one:#ffb193;--two:#c9baff;--wash:#713737;--mist:#514176}
 #app .front .zone.scan{--one:#f3a5b8;--two:#98caff;--wash:#692746;--mist:#214972}
 #tools .sheetConnect{display:block;color:var(--two);padding:14px 0;text-align:center}
+#app .front .zone button[data-a=manual]{color:#fff8f1db;font-weight:400}
+#app button.softVault{background:#fffaed12;color:#f7f1e9e3;border:1px solid #fff9ee1c;font-weight:550;min-height:44px}
+#app .themeNav,#app .themeNav>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#app .themeNav>div button{font-size:14px;color:var(--two);min-height:44px;background:#ffffff0b}
+#app .themeBanner{display:flex;align-items:end;min-height:clamp(128px,25vw,245px);padding:20px;margin:12px 0 22px;background:linear-gradient(12deg,#121118fa,transparent),var(--still) center 36%/cover;border-radius:22px}
+#app .themeBanner h2{margin:0;font:700 clamp(27px,6vw,47px)/1.1 Georgia,serif;letter-spacing:-.03em}
+#app .foot [aria-busy=true] svg{animation:ctRotate 1s linear infinite}
+@keyframes ctRotate{to{transform:rotate(360deg)}}
+@media(max-width:550px){#app .themeNav>div{width:100%}#app .themeNav>div button{flex:1;padding:7px}}
 </style></html>
