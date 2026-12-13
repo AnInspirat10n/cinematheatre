@@ -1141,14 +1141,18 @@ function familyRows(list){
 }
 function shelfBlock(){
  const labels={...status(),mom:secondName()};
- return '<div class="row"><h2 class="push">'+L('My shelves','Мои полки')+'</h2>'+btn('config','⚙','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>',k==='mom'?'familyLink':'',filters.shelf===k)).join('')+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+L('My shelves','Мои полки')+'</h2>'+btn('config','⚙','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>',k==='mom'?'familyLink':'',filters.shelf===k)).join('')+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+L('My shelves','Мои полки')+'</h2>'+btn('config','<span class="srShelf">'+L('Shelf settings','Настроить полки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>',k==='mom'?'familyLink':'',filters.shelf===k)).join('')+'</div>'
+ return '<div class="row"><h2 class="push">'+L('My shelves','Мои полки')+'</h2>'+btn('config','<span class="srShelf">'+L('Shelf settings','Настроить полки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'
 }
 function configure(){
  const labels={...status(),mom:secondName()};
  pop(L('Shelves & defaults','Полки и добавление'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><label><input id="toMine" type="checkbox" '+(prefs.mine?'checked':'')+'> '+L('My Collection','Моя коллекция')+'</label><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><label><input type="checkbox" id="toHer" '+(prefs.second?'checked':'')+'> '+secondName()+' — '+L('To download','Нужно скачать')+'</label><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
- if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
+// HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
+// HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
+ if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</button>');
  const list=$('sortShelves');let moving;
  list.onpointerdown=e=>{if(!e.target.matches('.grab'))return;moving=e.target.parentNode;list.setPointerCapture(e.pointerId);moving.classList.add('moving')};
  list.onpointermove=e=>{if(!moving)return;const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sort]');if(!to||to===moving)return;const r=to.getBoundingClientRect();list.insertBefore(moving,e.clientY>r.top+r.height/2?to.nextSibling:to)};
@@ -1189,7 +1193,8 @@ function footer2(){
 }
 async function request(action,fields={}){
  const conf=load('ct.settings',{});
- if(!conf.url||!conf.token)throw Error(L('Connect Google Sheets in the original app.','Подключи Google-таблицу в прежнем приложении.'));
+// HIDDEN:  if(!conf.url||!conf.token)throw Error(L('Connect Google Sheets in the original app.','Подключи Google-таблицу в прежнем приложении.'));
+ if(!conf.url||!conf.token)throw Error(L('Open Sync to connect Google Sheets.','Открой Sync для подключения таблицы.'));
  const res=await fetch(conf.url,{method:'POST',body:JSON.stringify({token:conf.token,action,...fields}),signal:AbortSignal.timeout(45000)});
  if(!res.ok)throw Error('HTTP '+res.status);
  const data=await res.json();if(!data.ok)throw Error(data.error||'API error');return data
@@ -1209,8 +1214,31 @@ function syncUI(){
  el.disabled=syncing;el.setAttribute('aria-busy',String(syncing));
  el.innerHTML=ctIcon('sync')+esc(syncLabel||L('Sync','Обновить'))
 }
+function sheetSetup(){
+ const c=load('ct.settings',{})||{};
+ const missing=[!c.url?'Web app URL':'',!c.token?'APP_TOKEN':''].filter(Boolean).join(', ');
+ const hint=missing?L('Missing on this device: ','На этом устройстве отсутствует: ')+missing:L('Leave the token blank to keep it.','Оставь токен пустым, чтобы сохранить прежний.');
+ pop('Google Sheets','<form id="pairCT"><p>'+esc(hint)+'</p><label>Web app URL<input required id="appLink" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label>APP_TOKEN<input id="appSecret" type="password" autocomplete="off" placeholder="'+L('App token','Токен приложения')+'"></label><small>'+L('Apps Script → Project Settings → Script Properties. Use APP_TOKEN, not the Telegram bot token.','Apps Script → Настройки проекта → Свойства скрипта. Используй APP_TOKEN. Токен бота сюда не вводи.')+'</small><p role="status" id="pairStatus"></p><button class="hot" type="submit">'+L('Connect & sync','Подключить и обновить')+'</button></form>');
+ $('appLink').value=c.url||'';
+ const form=$('pairCT'),msg=$('pairStatus'),submit=form.querySelector('button');
+ form.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled)return;
+  const url=$('appLink').value.trim(),token=$('appSecret').value.trim()||(url===c.url?c.token:'');
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(url)){msg.textContent=L('Use the deployment URL ending in /exec','Укажи адрес развёртывания с /exec на конце');return}
+  if(!token||/^\d+:/.test(token)){msg.textContent=L('Enter APP_TOKEN','Введи APP_TOKEN');return}
+  submit.disabled=true;msg.textContent=L('Checking…','Проверяю…');
+  try{
+   const res=await fetch(url,{method:'POST',body:JSON.stringify({token,action:'ping'}),signal:AbortSignal.timeout(30000)});
+   const data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||'Connection failed');
+   if(!tool.open||!form.isConnected)return;
+   localStorage.setItem('ct.settings',JSON.stringify({...c,url,token}));form.reset();tool.close();tgItems=[];tgHidden='';await refreshRows()
+  }catch(err){msg.textContent=err.message}finally{submit.disabled=false}
+ }
+ tool.addEventListener('close',()=>form.reset(),{once:true})
+}
 async function refreshRows(){
  if(syncing)return;
+ const config=load('ct.settings',{});if(!config?.url||!config?.token)return sheetSetup();
  syncing=true;clearTimeout(syncTimer);syncLabel=L('Syncing…','Загрузка…');syncUI();
  $('warn').textContent='';tgRefresh();
  try{
@@ -1396,7 +1424,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',logo,'brand')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
  document.body.dataset.palette=palette;
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+ $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -1413,10 +1442,12 @@ function draw(){
 const logo='<svg aria-hidden="true" viewBox="0 0 56 52" width="48" height="46"><path fill="#ffb193" d="M50 8C32-7 5 5 4 28C3 48 27 59 46 44L38 35C25 45 12 35 17 22C20 14 29 11 36 15Z"/><path fill="#c6afff" d="M21 21L54 11L51 21L40 24L33 47L23 50L30 27L18 31Z"/><path fill="#fff5de" d="M21 21L36 16L30 27L18 31Z"/></svg><span>Cinema<i>Theatre</i></span>';
 let manual=false,clip='';
 // HIDDEN: let palette=load('ct-home-palette',0);
-let palette=load('ct-home-palette',0);
+// HIDDEN: let palette=load('ct-home-palette',0);
+let palette=0;
 // HIDDEN: let identity=load('ct-mark-v1',0),layout=load('ct-layout',0);
 // HIDDEN: let identity=load('ct-mark-v2',0),layout=load('ct-layout',0);
-let identity=load('ct-mark-v3',0),layout=load('ct-layout',0);
+// HIDDEN: let identity=load('ct-mark-v3',0),layout=load('ct-layout',0);
+let identity=1,layout=load('ct-layout',0);
 const ic=(path)=>'<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
 // HIDDEN: const marks=()=>[logo,
 // HIDDEN: const marks=()=>[logo,clap('flat'),clap('tilt')];
@@ -1453,7 +1484,8 @@ let hold,origin;
 function cancelHold(){clearTimeout(hold)}
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#head .brand'))return;
- origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+// HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+ origin=[e.clientX,e.clientY];
 });
 document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)cancelHold()});
 for(const event of ['pointerup','pointercancel','scroll'])document.addEventListener(event,cancelHold);
@@ -1746,6 +1778,8 @@ document.onclick=async e=>{
   if(busy||!tgPost.input.trim())return;
   draft=tgPost.input;return a==='tgOnline'?onlineSearch():find();
  case 'tgFinish':return tgComplete();
+// HIDDEN:  case 'sync':return refreshRows();
+ case 'connect':tool.close();return sheetSetup();
  case 'sync':return refreshRows();
  case 'online':return onlineSearch();
  case 'second':case 'queue':case 'archive':archive=a==='archive';searchSecond='';forceFamily=false;return go('family');
@@ -2445,4 +2479,23 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #app .foot [aria-busy=true] svg{animation:ctRotate 1s linear infinite}
 @keyframes ctRotate{to{transform:rotate(360deg)}}
 @media(max-width:550px){#app .themeNav>div{width:100%}#app .themeNav>div button{flex:1;padding:7px}}
+#app .front .hub .zone:has(#draft),#app .front:has(.tgbar) .hub .zone:has(#draft){display:flex;height:auto;min-height:0;max-height:none;gap:10px;padding:15px;overflow:visible}
+#app .front .hub .zone #draft{width:100%;min-width:0;flex:none;height:clamp(112px,18svh,200px);min-height:110px;font:400 16px/1.45 system-ui;color:#fff8f1;caret-color:#ffbe97;background:#1a141aec;padding:12px;resize:vertical;opacity:1;z-index:2;box-sizing:border-box}
+#app .front .hub .zone #draft:focus{outline:none;border-color:#ffc4ac91;box-shadow:0 0 0 2px #ffae901c}
+#app #draftTools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;z-index:2}
+#app #draftTools button{min-height:44px;display:inline-flex;align-items:center;gap:7px}
+#app .zone:has(#draft) .subaction{min-height:34px;margin:0}
+#app .gear{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0}
+#app .gear svg{width:22px;height:22px}
+.srShelf{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app .pills:has(.familyLink){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .pills .familyLink{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;min-width:0;font-size:14px;padding:8px;border:1px solid #82d6ce20;border-radius:14px}
+#app .pills .familyLink b{color:#a6e8df;line-height:1;font-size:14px;padding:0}
+#app .pills .familyLink:last-child{grid-column:auto}
+#app .pills .familyLink:nth-child(odd):last-child{grid-column:1/-1}
+#app .pills .familyLink[aria-pressed=true]{background:#34625f;color:white;box-shadow:inset 0 -2px #89ebce}
+#tools #pairCT,#tools #pairCT label{display:grid;min-width:0;gap:10px}
+#tools #pairCT input{width:100%;min-width:0;background:#14141b;color:#fff;border:1px solid #ffffff36;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
+#tools #pairCT small{color:#d2cbd8;line-height:1.55}
+#tools #pairStatus{color:#ffb193;overflow-wrap:anywhere}
 </style></html>
