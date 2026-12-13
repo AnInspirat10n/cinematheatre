@@ -9,10 +9,10 @@
   "background_color": "#101015",
   "theme_color": "#101015",
   "icons": [
-    { "src": "ct-mark-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "ct-mark-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "ct-mark-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "ct-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "ct-ticket-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ct-ticket-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ct-ticket-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "ct-ticket.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "share_target": {
     "action": "./",
