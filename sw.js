@@ -1,7 +1,7 @@
 /* HIDDEN: первоначальная версия кешировала только оболочку приложения.
    Запросы к Apps Script и постеры шли мимо кеша. */
-const VERSION = 'ct-2026.12.09-1';   // = APP_VERSION в index.html и version.json
-const SHELL = ['./', 'index.html', 'capture.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'ct-2026.12.13-2';   // = APP_VERSION в index.html и version.json
+const SHELL = ['./', 'index.html','classic.html', 'capture.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const POSTERS = 'ct-posters-v1';
 const OCR = 'ct-ocr-v1';
 const POSTER_LIMIT = 240;
@@ -48,7 +48,8 @@ self.addEventListener('fetch', e => {
   // HIDDEN: запрос с параметрами раньше сохранялся под './', в том числе запросы не к документам.
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const key = request.mode === 'navigate' ? './' : request;
+    // HIDDEN: const key = request.mode === 'navigate' ? './' : request;
+    const key = request.mode === 'navigate' ? (url.pathname.endsWith('/classic.html')?'classic.html':'./') : request;
     try {
       const response = await fetch(request, { cache: 'no-cache' });
       if (response.ok && (request.mode === 'navigate' || SHELL.some(path => new URL(path, self.registration.scope).href === url.href))) {
