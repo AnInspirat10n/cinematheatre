@@ -1024,7 +1024,31 @@ const inQueue=x=>second[x.id]==='queue';
 const inArchive=x=>second[x.id]==='archive';
 const mine=x=>library[x.id];
 const sourceRows=new Map();
-const keyOf=row=>String(row.imdb_id||row.key||('kp:'+row.kp_id));
+// HIDDEN: const keyOf=row=>String(row.imdb_id||row.key||('kp:'+row.kp_id));
+// Confirmed cross-provider identities only. Keep both provider rows for export.
+const imdbByKp={'4308621':'tt9319668'};
+function linkedMovie(row){
+ const kp=String(row.kp_id||String(row.key||'').replace(/^kp:/,''));
+ const imdb=String(row.imdb_id||(/^tt\d+$/.test(row.key)?row.key:''));
+ return (imdb==='tt9319668'&&(!kp||kp===imdb||kp==='4308621'))||(!imdb&&imdbByKp[kp]==='tt9319668')
+}
+const keyOf=row=>linkedMovie(row)?'tt9319668':String(row.imdb_id||row.key||('kp:'+row.kp_id));
+function linkShelves(){
+ const id='tt9319668',old='kp:4308621';
+ const a=library[id],b=library[old],priorSecond=second[id];
+ if(b){
+  const best=!a||a.pending&&!b.pending||!!a.pending===!!b.pending&&Number(b.added)>Number(a.added)?b:a;
+  const history=[...new Map([...(a?.history||[]),...(b.history||[])].map(h=>[JSON.stringify(h),h])).values()];
+  library[id]={...b,...a,...best,history};
+ }
+ if(second[old])second[id]=[second[id],second[old]].includes('archive')?'archive':'queue';
+ if(excluded[old]&&!library[id])excluded[id]=true;
+ if(b||second[old]||excluded[old]){
+  if(!load(ns+'backup1899',null))put(ns+'backup1899',{a,b,personal:priorSecond,other:second[old]});
+  delete library[old];delete second[old];delete excluded[old]
+ }
+}
+
 function blank(id){
  const code=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#282233"/><text x="150" y="235" text-anchor="middle" fill="#d4b8ff" font-family="serif" font-size="54">CT</text></svg>');
  return 'data:image/svg+xml,'+code
@@ -1038,6 +1062,9 @@ function safeImg(row){
 }
 function ingest(row,owned=false){
  if(!row||!(row.imdb_id||row.key||row.kp_id))return;
+// HIDDEN:  const id=keyOf(row),kp=String(row.kp_id||'');
+ const linked=linkedMovie(row);
+ if(linked)row={...row,imdb_id:'tt9319668',kp_id:'4308621'};
  const id=keyOf(row),kp=String(row.kp_id||'');
  if(!/^[a-zA-Z0-9:_-]+$/.test(id)||id in Object.prototype)return;
  let i=entries.findIndex((x,j)=>x.id===id||x.id===String(row.key)||kp&&db[j].kp===kp);
@@ -1051,7 +1078,16 @@ function ingest(row,owned=false){
  }
  const x=entries[i];
  if(owned){
-  sourceRows.set(x.id,row);
+  // HIDDEN: sourceRows.set(x.id,row);
+  const prev=sourceRows.get(x.id);
+  if(linked&&prev){
+   const merged={...prev};
+   for(const [k,v] of Object.entries(row))if(!merged[k]&&v)merged[k]=v;
+   if(row.imdb_rating){db[i].scores[1]=Number(row.imdb_rating);if(row.poster)images[id]=db[i].bg=safeImg(row)}
+   if(row.kp_rating)db[i].scores[0]=Number(row.kp_rating);
+   if(row.runtime_min)minutes[i]=Number(row.runtime_min);
+   sourceRows.set(x.id,merged)
+  }else sourceRows.set(x.id,row);
   if(!m(x)&&!excluded[x.id])library[x.id]={status:'later',pending:true,old:({want:'planned',watching:'watching',watched:'watched'})[row.status]||'planned',added:0};
  }
  return x
@@ -1063,6 +1099,7 @@ function storeV2(){
  catch{$('warn').textContent=L('Local storage full. Changes may not persist.','Память заполнена. Изменения могут не сохраниться.')}
 }
 function boot(){
+ linkShelves();
  const rows=PRIVATE?snapshot:load('ct.rows',[]);
  if(Array.isArray(rows))rows.forEach(x=>ingest(x,true));
  Object.values(extraRows).forEach(x=>ingest(x));
