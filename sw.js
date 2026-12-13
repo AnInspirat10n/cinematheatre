@@ -1,6 +1,6 @@
 /* HIDDEN: первоначальная версия кешировала только оболочку приложения.
    Запросы к Apps Script и постеры шли мимо кеша. */
-const VERSION = 'ct-2026.12.13-2';   // = APP_VERSION в index.html и version.json
+const VERSION = 'ct-2026.12.13-3';   // = APP_VERSION в index.html и version.json
 const SHELL = ['./', 'index.html','classic.html', 'capture.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const POSTERS = 'ct-posters-v1';
 const OCR = 'ct-ocr-v1';
