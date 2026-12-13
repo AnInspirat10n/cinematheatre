@@ -325,7 +325,7 @@ const store = {
 };
 
 /* ---------- связь с таблицей ---------- */
-const APP_VERSION = '2026.12.13-5';   // меняется вместе с version.json и sw.js
+const APP_VERSION = '2026.12.13-6';   // меняется вместе с version.json и sw.js
 const params = new URLSearchParams(location.search);
 const DEMO_URL = params.get('demo');                  // локальный предпросмотр: ?demo=путь_к_catalog.json
 const settings = Object.assign({ url: '', token: '' }, store.get('settings', {}));
@@ -974,5 +974,5 @@ checkUpdate(false);
 // HIDDEN: if ('serviceWorker' in navigator && !DEMO_URL && location.protocol === 'https:')
 if ('serviceWorker' in navigator && !DEMO_URL && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-</body>
+<script>if(location.hash==='#connect'&&!document.querySelector('dialog[open]'))openSettings()</script></body>
 </html>

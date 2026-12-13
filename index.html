@@ -1148,6 +1148,7 @@ function configure(){
  pop(L('Shelves & defaults','Полки и добавление'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><label><input id="toMine" type="checkbox" '+(prefs.mine?'checked':'')+'> '+L('My Collection','Моя коллекция')+'</label><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><label><input type="checkbox" id="toHer" '+(prefs.second?'checked':'')+'> '+secondName()+' — '+L('To download','Нужно скачать')+'</label><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
+ if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
  const list=$('sortShelves');let moving;
  list.onpointerdown=e=>{if(!e.target.matches('.grab'))return;moving=e.target.parentNode;list.setPointerCapture(e.pointerId);moving.classList.add('moving')};
  list.onpointermove=e=>{if(!moving)return;const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sort]');if(!to||to===moving)return;const r=to.getBoundingClientRect();list.insertBefore(moving,e.clientY>r.top+r.height/2?to.nextSibling:to)};
@@ -1181,7 +1182,9 @@ function suggestions(j,q){
 let forceFamily=false,busy=false;
 const destination=()=>forceFamily?{mine:false,second:true,target:'later'}:prefs;
 function footer2(){
- return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
+// HIDDEN: Original app & connection
+//  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
+ return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
 }
 async function request(action,fields={}){
  const conf=load('ct.settings',{});
@@ -2375,4 +2378,8 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 @keyframes ctGlow{from{opacity:.63}to{opacity:1;filter:drop-shadow(0 0 2px gold)}}
 @keyframes ctClap{0%{transform:rotate(-10deg)}40%{transform:rotate(0)}70%{transform:rotate(-6deg)}}
 @keyframes ctBow{0%{transform:rotate(-17deg)}45%{transform:rotate(10deg)}80%{transform:rotate(-3deg)}}
+#app .front .shelfbar .vault{--three:#9d402b;--ink:#fff6e2}
+#app .front .zone:not(.scan){--one:#ffb193;--two:#c9baff;--wash:#713737;--mist:#514176}
+#app .front .zone.scan{--one:#f3a5b8;--two:#98caff;--wash:#692746;--mist:#214972}
+#tools .sheetConnect{display:block;color:var(--two);padding:14px 0;text-align:center}
 </style></html>
