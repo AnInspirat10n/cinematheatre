@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><link rel="icon" href="./ct-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-mark-180.png"><link rel="manifest" href="./manifest.webmanifest"><script src="./capture.js"></script>
+<meta charset="utf-8"><link rel="icon" href="./ct-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-mark-180.png"><link rel="manifest" href="./manifest.webmanifest"><script src="./qr.js"></script><script src="./capture.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101015">
 <title>CinemaTheatre — интерактивный макет</title>
@@ -1189,7 +1189,8 @@ const destination=()=>forceFamily?{mine:false,second:true,target:'later'}:prefs;
 function footer2(){
 // HIDDEN: Original app & connection
 //  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
- return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
+// HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
+ return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+(load('ct.settings',{})?.token?btn('qrShow','QR'):''))+'</div>'
 }
 async function request(action,fields={}){
  const conf=load('ct.settings',{});
@@ -1220,6 +1221,8 @@ function sheetSetup(){
  const hint=missing?L('Missing on this device: ','На этом устройстве отсутствует: ')+missing:L('Leave the token blank to keep it.','Оставь токен пустым, чтобы сохранить прежний.');
  pop('Google Sheets','<form id="pairCT"><p>'+esc(hint)+'</p><label>Web app URL<input required id="appLink" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label>APP_TOKEN<input id="appSecret" type="password" autocomplete="off" placeholder="'+L('App token','Токен приложения')+'"></label><small>'+L('Apps Script → Project Settings → Script Properties. Use APP_TOKEN, not the Telegram bot token.','Apps Script → Настройки проекта → Свойства скрипта. Используй APP_TOKEN. Токен бота сюда не вводи.')+'</small><p role="status" id="pairStatus"></p><button class="hot" type="submit">'+L('Connect & sync','Подключить и обновить')+'</button></form>');
  $('appLink').value=c.url||'';
+ const qrReady=c.url&&c.token;
+ $('pairCT').insertAdjacentHTML('beforebegin','<div class="qrBox">'+(qrReady?btn('qrShow',L('Show QR code','Показать QR-код'),'hot'):('<p>'+L('On your computer, open CinemaTheatre and tap QR next to Sync.','На компьютере открой CinemaTheatre и нажми QR рядом с Sync.')+'</p>'+('BarcodeDetector' in window&&navigator.mediaDevices?btn('qrReadNow',L('Scan QR code','Сканировать QR'),'hot'):'<p>'+L('Scan with your phone camera.','Сканируй обычной камерой телефона.')+'</p>')))+'</div>');
  const form=$('pairCT'),msg=$('pairStatus'),submit=form.querySelector('button');
  form.onsubmit=async e=>{
   e.preventDefault();if(submit.disabled)return;
@@ -1425,7 +1428,8 @@ function draw(){
  document.body.dataset.palette=palette;
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+ $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre" title="Hold to change logo"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -1447,7 +1451,8 @@ let palette=0;
 // HIDDEN: let identity=load('ct-mark-v1',0),layout=load('ct-layout',0);
 // HIDDEN: let identity=load('ct-mark-v2',0),layout=load('ct-layout',0);
 // HIDDEN: let identity=load('ct-mark-v3',0),layout=load('ct-layout',0);
-let identity=1,layout=load('ct-layout',0);
+// HIDDEN: let identity=1,layout=load('ct-layout',0);
+let identity=load('ct-mark-v4',0)===1?1:0,layout=load('ct-layout',0);
 const ic=(path)=>'<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
 // HIDDEN: const marks=()=>[logo,
 // HIDDEN: const marks=()=>[logo,clap('flat'),clap('tilt')];
@@ -1462,7 +1467,16 @@ function playhouse(i){
  ][i];
  return '<svg class="stageMark" role="img" aria-label="CinemaTheatre" viewBox="0 0 212 54" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-5 43 29)"><rect x="4" y="18" width="79" height="27" rx="3" fill="var(--one,#ffb193)"/><text x="43" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" letter-spacing="-1.2" fill="#20141b">Cinema</text><g class="clapper">'+Array.from({length:5},(_,k)=>'<path fill="var(--one,#ffb193)" d="M'+(4+k*16)+' 16l5-7h11l-5 7z"/>').join('')+'</g></g>'+theatre+'</svg>'
 }
-const marks=()=>[0,1,2].map(playhouse);
+// HIDDEN: const marks=()=>[0,1,2].map(playhouse);
+function fullMarquee(){
+ const dots=[];
+ for(let i=0;i<24;i++)dots.push([11+i*8.25,5]);
+ dots.push([207,12],[207,22],[207,32],[207,42]);
+ for(let i=23;i>=0;i--)dots.push([11+i*8.25,49]);
+ dots.push([5,42],[5,32],[5,22],[5,12]);
+ return '<svg class="stageMark grand" viewBox="0 0 212 54" role="img" aria-label="CinemaTheatre" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="210" height="52" rx="11" fill="#961e30" stroke="#fd795c" stroke-width="1.5"/><rect x="9" y="10" width="194" height="34" rx="5" fill="#300f1b" stroke="#ff9764"/>'+dots.map(([x,y],i)=>'<circle class="chase" cx="'+x+'" cy="'+y+'" r="2" fill="#ffefae" style="animation-delay:-'+((56-i)*.067)+'s"/>').join('')+'<text x="106" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="26" textLength="168" lengthAdjust="spacingAndGlyphs" font-weight="bold" fill="#fff1cd">CinemaTheatre</text></svg>'
+}
+const marks=()=>[playhouse(1),fullMarquee()];
 
 // HIDDEN:  ic('<path d="M28 5H6Q3 5 3 8V24Q3 27 6 27H22M11 12H29M20 12V27" stroke="var(--one)"/>')+'<span>Cinema<b>Theatre</b></span>',
 
@@ -1485,7 +1499,8 @@ function cancelHold(){clearTimeout(hold)}
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#head .brand'))return;
 // HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
- origin=[e.clientX,e.clientY];
+// HIDDEN:  origin=[e.clientX,e.clientY];
+ origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
 });
 document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)cancelHold()});
 for(const event of ['pointerup','pointercancel','scroll'])document.addEventListener(event,cancelHold);
@@ -1535,7 +1550,8 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-close')){tool.close();return}
 // HIDDEN:  if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v1',identity);tool.close();draw();return}
 // HIDDEN:  if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v2',identity);tool.close();draw();return}
- if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v3',identity);tool.close();draw();return}
+// HIDDEN:  if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v3',identity);tool.close();draw();return}
+ if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v4',identity);tool.close();draw();return}
  if(b.matches('#head .brand')&&tool.open){e.stopImmediatePropagation();return}
  if(!/^(yes|no):/.test(b.dataset.a||''))return;
  if(confirmed===b){confirmed=null;return}
@@ -1568,6 +1584,15 @@ document.addEventListener('click',event=>{
  document.body.dataset.palette=palette;const front=document.querySelector('.front');if(front)front.dataset.palette=palette;
  for(const el of document.querySelectorAll('[data-pick]'))el.setAttribute('aria-pressed',el===pick);
 });
+// HIDDEN: let amberText=load('ct-amber-text',true);
+// HIDDEN: const toneName=()=>amberText?L('Switch to peach','Персиковый цвет'):L('Switch to amber','Янтарный цвет');
+const nextColor=previous=>{
+ const choices=[0,1,2].filter(n=>n!==previous);
+ return choices[Math.floor(Math.random()*choices.length)]
+};
+const lastColors=load('ct-last-tones',[])||[];
+const textTone=nextColor(lastColors[0]),shotTone=nextColor(lastColors[1]);
+if(!PRIVATE)put('ct-last-tones',[textTone,shotTone]);
 function home(){
  const images=(pictures.length?pictures.slice(-2):[poster(entries[1].id),poster(entries[0].id)]).map(u=>'<img alt="" src="'+u+'">').join('');
  const art='<div class="paper" aria-hidden="true"><div class="sheetback"></div><div class="note"><b>“</b><i></i><i></i><i></i><i></i></div></div>';
@@ -1579,7 +1604,9 @@ function home(){
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>'+(pictures.length?'<p>'+L('Demo only. Enter the title from your screenshot manually.','В демо введи название со скриншота вручную.')+'</p>':'')+'<div class="foot"><div class="swatches" role="group" aria-label="'+L('Palette','Палитра')+'">'+options+'</div>'+btn('demo',L('Try demo','Демопример'))+'</div></div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>'+(pictures.length?'<p>'+L('Demo only. Enter the title from your screenshot manually.','В демо введи название со скриншота вручную.')+'</p>':'')+'<div class="foot">'+btn('demo',L('Try demo','Демопример'))+'</div></div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
- return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
+// HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
+// HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-amber="'+amberText+'"><button class="toneSwitch" data-a="tone" aria-label="'+toneName()+'" title="'+toneName()+'"><span></span></button><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
+ return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
 }
 function inputMode(text=draft){
  draft=text;manual=true;demo=false;go('home');$('draft').focus();
@@ -1779,6 +1806,13 @@ document.onclick=async e=>{
   draft=tgPost.input;return a==='tgOnline'?onlineSearch():find();
  case 'tgFinish':return tgComplete();
 // HIDDEN:  case 'sync':return refreshRows();
+// HIDDEN:  case 'tone':{
+// HIDDEN:   amberText=!amberText;put('ct-amber-text',amberText);
+// HIDDEN:   b.closest('.textZone').dataset.amber=String(amberText);
+// HIDDEN:   b.title=toneName();b.setAttribute('aria-label',toneName());return
+// HIDDEN:  }
+ case 'qrShow':return pairShow();
+ case 'qrReadNow':return pairCamera();
  case 'connect':tool.close();return sheetSetup();
  case 'sync':return refreshRows();
  case 'online':return onlineSearch();
@@ -1935,7 +1969,100 @@ async function tgComplete(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tgRefresh()});
 window.addEventListener('online',tgRefresh);
 
-boot();draw();tgRefresh();
+// HIDDEN: boot();draw();tgRefresh();
+const pairHome=new URL('./',location.href).href;
+const pairPrefix='https://script.google.com/macros/s/';
+function pairURL(id){return pairPrefix+id+'/exec'}
+function pairToken(bytes){return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+function pairBytes(s){return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))}
+async function pairKeys(bytes){
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return {proof:Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])}
+}
+async function pairSend(url,fields){
+ const res=await fetch(url,{method:'POST',body:JSON.stringify(fields),signal:AbortSignal.timeout(35000),credentials:'omit'});
+ const d=await res.json();
+ if(!d.ok)throw Error(d.error==='QR_INVALID'?L('Code expired or already used. Generate a new one.','Код истёк или уже использован. Создай новый.'):d.error||'Connection failed');
+ return d
+}
+function pairPaint(canvas,text){
+ const qr=new CTQRCode(0,0);qr.addData(text);qr.make();
+ const n=qr.getModuleCount(),k=10;
+ canvas.width=canvas.height=(n+8)*k;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#101015';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*k,(i+4)*k,k,k)
+}
+async function pairShow(){
+ if(tool.open)tool.close();
+ const c=load('ct.settings',{}),id=c?.url?.match(/^https:\/\/script\.google\.com\/macros\/s\/([a-zA-Z0-9_-]+)\/exec$/)?.[1];
+ if(!id||!c.token)return sheetSetup();
+ pop(L('Connect phone','Подключить телефон'),'<div class="qrBox"><p>'+L('Scan with your phone camera. Only scan on your own device.','Отсканируй камерой своего телефона. Не показывай код другим.')+'</p><canvas id="qrCT" hidden></canvas><p role="status" id="qrStatus"></p><button id="qrNew">'+L('New code','Новый код')+'</button></div>');
+ const cv=$('qrCT'),msg=$('qrStatus'),make=$('qrNew');let timer;
+ const live=()=>tool.open&&cv.isConnected;
+ async function create(){
+  clearInterval(timer);cv.hidden=true;make.disabled=true;msg.textContent=L('Creating…','Создаю…');
+  try{
+   const secret=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),{key,proof}=await pairKeys(secret);
+   const crypt=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(id)},key,new TextEncoder().encode(c.token));
+   const box=btoa(String.fromCharCode(...iv,...new Uint8Array(crypt))),end=Date.now()+300000;
+   await pairSend(c.url,{action:'pairCreate',token:c.token,proof,box});
+   if(!live())return;
+   pairPaint(cv,pairHome+'#ct1='+id+'.'+pairToken(secret));cv.hidden=false;
+   const tick=()=>{const left=Math.floor((end-Date.now())/1000);if(!live()||left<=0){clearInterval(timer);cv.width=1;cv.hidden=true;msg.textContent=L('Code expired','Код истёк');return}
+   msg.textContent=L('Single use, expires in ','Одно подключение, осталось ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};
+   timer=setInterval(tick,1000);tick()
+  }catch(e){msg.textContent=e.message}finally{make.disabled=false}
+ }
+ tool.addEventListener('close',()=>{if(!live()){clearInterval(timer);cv.width=1;make.onclick=null}},{once:true});
+ make.onclick=create;await create()
+}
+function pairAccept(hash){
+ const parts=hash.match(/^#ct1=([A-Za-z0-9_-]{1,250})\.([A-Za-z0-9_-]{43})$/);
+ if(tool.open)tool.close();
+ if(!parts)return pop('CinemaTheatre','<p>'+L('Invalid QR code','Неверный код')+'</p>');
+ const id=parts[1],url=pairURL(id),prev=load('ct.settings',{});
+ if(prev?.url&&prev.url!==url)return pop('CinemaTheatre','<p>'+L('Another spreadsheet is connected. Check your settings.','Подключена другая таблица. Проверь настройки.')+'</p>');
+ pop(L('Connect this device?','Подключить устройство?'),'<div class="qrBox"><p>'+L('Only continue if you opened the QR on your own computer. Your local shelves stay on this device.','Продолжай, только если сам открыл QR на своём компьютере. Местные полки сохранятся.')+'</p><button class="hot" id="qrYes">'+L('Connect & sync','Подключить и обновить')+'</button><p id="qrResult" role="status"></p></div>');
+ const yes=$('qrYes'),msg=$('qrResult');
+ yes.onclick=async()=>{
+  yes.disabled=true;msg.textContent=L('Connecting…','Подключаю…');
+  try{
+   const {key,proof}=await pairKeys(pairBytes(parts[2]));
+   const {box}=await pairSend(url,{action:'pairClaim',proof});
+   const bytes=pairBytes(box);
+   const token=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(id)},key,bytes.slice(12)));
+   if(!token||!tool.open||!yes.isConnected)return;
+   localStorage.setItem('ct.settings',JSON.stringify({url,token}));yes.onclick=null;tool.close();await refreshRows()
+  }catch(e){msg.textContent=e.message;yes.disabled=false}
+ };
+ tool.addEventListener('close',()=>{if(!tool.open||!yes.isConnected)yes.onclick=null},{once:true})
+}
+function checkPair(){
+ if(!location.hash.startsWith('#ct1='))return;
+ const hash=location.hash;history.replaceState(null,'',location.pathname+location.search);pairAccept(hash)
+}
+window.addEventListener('hashchange',checkPair);
+async function pairCamera(){
+ tool.close();
+ pop(L('Scan QR','Сканировать QR'),'<div class="qrBox"><video id="qrVid" muted playsinline></video><p id="qrRead" role="status"></p></div>');
+ const video=$('qrVid'),msg=$('qrRead');let stream;
+ const stop=()=>{stream?.getTracks().forEach(t=>t.stop());video.srcObject=null};
+ const active=()=>video.isConnected&&tool.open;
+ try{
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(!active())return stop();
+  tool.addEventListener('close',stop,{once:true});video.srcObject=stream;await video.play();
+  while(active()&&!document.hidden){
+   const code=(await detector.detect(video)).find(v=>v.rawValue.startsWith(pairHome+'#ct1='));
+   if(code&&active()){stop();pairAccept(new URL(code.rawValue).hash);return}
+   await new Promise(resolve=>setTimeout(resolve,240))
+  }
+  stop()
+ }catch{stop();msg.textContent=L('Use the regular camera app to scan the code.','Отсканируй код обычной камерой телефона.')}
+}
+
+boot();draw();checkPair();tgRefresh();
 </script><style>
 html[data-motion=off] *{transition:none!important;animation:none!important}
 #fx{position:relative;z-index:6}
@@ -2498,4 +2625,26 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #tools #pairCT input{width:100%;min-width:0;background:#14141b;color:#fff;border:1px solid #ffffff36;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
 #tools #pairCT small{color:#d2cbd8;line-height:1.55}
 #tools #pairStatus{color:#ffb193;overflow-wrap:anywhere}
+#tools .qrBox{display:grid;justify-items:center;gap:12px;padding:12px 0;text-align:center}
+#tools .qrBox :is(video,canvas){max-width:100%;width:min(360px,70vw,51svh);height:auto}
+#tools .qrBox canvas{image-rendering:pixelated}
+#tools .qrBox video{border-radius:16px}
+#tools .qrBox p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+#tools .qrBox button{min-height:44px}
+#app .foot button[data-a=qrShow]{flex:0 0 46px;padding:0;color:#ffdfb6}
+@media(max-width:365px){#app .front .foot{gap:5px}#app .front .foot button{font-size:12px;padding:6px;gap:5px}}
+@media(prefers-reduced-motion:no-preference){
+.stageMark .chase{animation:ctLights 3.752s linear infinite}
+@keyframes ctLights{0%,50%,100%{opacity:1;filter:drop-shadow(0 0 2px #fff3a7)}12%,37%,62%,87%{opacity:.42;filter:none}}
+}
+#app .front .zone.textZone[data-amber=true]{--one:#ffca74;--two:#8ce4d9;--wash:#69411d;--mist:#194c53}
+#app .front .zone.textZone h2{padding-right:32px}
+#app .front .zone.textZone .toneSwitch{position:absolute;right:4px;top:3px;z-index:6;display:grid;place-items:center;min-height:44px;width:44px;height:44px;background:transparent;border:0;padding:0}
+#app .toneSwitch span{display:block;width:19px;height:19px;border-radius:50%;background:linear-gradient(125deg,#ffb193 49%,#ffca74 51%);border:1px solid #fff9;box-shadow:0 0 0 3px #2418204d;transition:transform .35s}
+#app [data-amber=true] .toneSwitch span{transform:rotate(180deg)}
+@media(max-height:650px) and (max-width:700px){#app .front .hub .textZone:not(:has(textarea)) .toneSwitch{top:auto;bottom:2px;right:1px}}
+#app .front .hub .zone[data-tone="0"]{--one:#ffb193;--two:#c9baff;--wash:#713737;--mist:#514176}
+#app .front .hub .zone[data-tone="1"]{--one:#f3a5b8;--two:#98caff;--wash:#692746;--mist:#214972}
+#app .front .hub .zone[data-tone="2"]{--one:#ffca74;--two:#8ce4d9;--wash:#69411d;--mist:#194c53}
+#app .front .zone.textZone h2{padding-right:0}
 </style></html>
