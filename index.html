@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><link rel="icon" href="./ct-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-mark-180.png"><link rel="manifest" href="./manifest.webmanifest"><script src="./qr.js"></script><script src="./capture.js"></script>
+<meta charset="utf-8"><link rel="icon" href="./ct-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-mark-180.png"><link rel="manifest" href="./manifest.webmanifest"><script defer src="./jsQR.js"></script><script src="./qr.js"></script><script src="./capture.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101015">
 <title>CinemaTheatre — интерактивный макет</title>
@@ -1190,7 +1190,8 @@ function footer2(){
 // HIDDEN: Original app & connection
 //  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
 // HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить')))+'</div>'
- return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+(load('ct.settings',{})?.token?btn('qrShow','QR'):''))+'</div>'
+// HIDDEN:  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+(load('ct.settings',{})?.token?btn('qrShow','QR'):''))+'</div>'
+ return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+btn(load('ct.settings',{})?.token&&load('ct.settings',{})?.url?'qrShow':'qrReadNow','QR'))+'</div>'
 }
 async function request(action,fields={}){
  const conf=load('ct.settings',{});
@@ -1222,7 +1223,8 @@ function sheetSetup(){
  pop('Google Sheets','<form id="pairCT"><p>'+esc(hint)+'</p><label>Web app URL<input required id="appLink" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label>APP_TOKEN<input id="appSecret" type="password" autocomplete="off" placeholder="'+L('App token','Токен приложения')+'"></label><small>'+L('Apps Script → Project Settings → Script Properties. Use APP_TOKEN, not the Telegram bot token.','Apps Script → Настройки проекта → Свойства скрипта. Используй APP_TOKEN. Токен бота сюда не вводи.')+'</small><p role="status" id="pairStatus"></p><button class="hot" type="submit">'+L('Connect & sync','Подключить и обновить')+'</button></form>');
  $('appLink').value=c.url||'';
  const qrReady=c.url&&c.token;
- $('pairCT').insertAdjacentHTML('beforebegin','<div class="qrBox">'+(qrReady?btn('qrShow',L('Show QR code','Показать QR-код'),'hot'):('<p>'+L('On your computer, open CinemaTheatre and tap QR next to Sync.','На компьютере открой CinemaTheatre и нажми QR рядом с Sync.')+'</p>'+('BarcodeDetector' in window&&navigator.mediaDevices?btn('qrReadNow',L('Scan QR code','Сканировать QR'),'hot'):'<p>'+L('Scan with your phone camera.','Сканируй обычной камерой телефона.')+'</p>')))+'</div>');
+// HIDDEN:  $('pairCT').insertAdjacentHTML('beforebegin','<div class="qrBox">'+(qrReady?btn('qrShow',L('Show QR code','Показать QR-код'),'hot'):('<p>'+L('On your computer, open CinemaTheatre and tap QR next to Sync.','На компьютере открой CinemaTheatre и нажми QR рядом с Sync.')+'</p>'+('BarcodeDetector' in window&&navigator.mediaDevices?btn('qrReadNow',L('Scan QR code','Сканировать QR'),'hot'):'<p>'+L('Scan with your phone camera.','Сканируй обычной камерой телефона.')+'</p>')))+'</div>');
+ $('pairCT').insertAdjacentHTML('beforebegin','<div class="qrBox">'+(qrReady?btn('qrShow',L('Show QR code','Показать QR-код')):'<p>'+L('On your computer, tap QR next to Sync.','На компьютере нажми QR рядом с Sync.')+'</p>')+btn('qrReadNow',L('Scan QR code','Сканировать QR'),'hot')+'</div>');
  const form=$('pairCT'),msg=$('pairStatus'),submit=form.querySelector('button');
  form.onsubmit=async e=>{
   e.preventDefault();if(submit.disabled)return;
@@ -1429,7 +1431,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre" title="Hold to change logo"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre" title="Hold to change logo"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+ $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -1452,7 +1455,8 @@ let palette=0;
 // HIDDEN: let identity=load('ct-mark-v2',0),layout=load('ct-layout',0);
 // HIDDEN: let identity=load('ct-mark-v3',0),layout=load('ct-layout',0);
 // HIDDEN: let identity=1,layout=load('ct-layout',0);
-let identity=load('ct-mark-v4',0)===1?1:0,layout=load('ct-layout',0);
+// HIDDEN: let identity=load('ct-mark-v4',0)===1?1:0,layout=load('ct-layout',0);
+let identity=0,layout=load('ct-layout',0);
 const ic=(path)=>'<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
 // HIDDEN: const marks=()=>[logo,
 // HIDDEN: const marks=()=>[logo,clap('flat'),clap('tilt')];
@@ -1476,7 +1480,15 @@ function fullMarquee(){
  dots.push([5,42],[5,32],[5,22],[5,12]);
  return '<svg class="stageMark grand" viewBox="0 0 212 54" role="img" aria-label="CinemaTheatre" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="210" height="52" rx="11" fill="#961e30" stroke="#fd795c" stroke-width="1.5"/><rect x="9" y="10" width="194" height="34" rx="5" fill="#300f1b" stroke="#ff9764"/>'+dots.map(([x,y],i)=>'<circle class="chase" cx="'+x+'" cy="'+y+'" r="2" fill="#ffefae" style="animation-delay:-'+((56-i)*.067)+'s"/>').join('')+'<text x="106" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="26" textLength="168" lengthAdjust="spacingAndGlyphs" font-weight="bold" fill="#fff1cd">CinemaTheatre</text></svg>'
 }
-const marks=()=>[playhouse(1),fullMarquee()];
+// HIDDEN: const marks=()=>[playhouse(1),fullMarquee()];
+function winterMark(){
+ const bauble=(x,y,n,color)=>'<g class="bauble bauble'+n+'" style="transform-origin:'+x+'px '+y+'px"><g transform="translate('+x+' '+y+')"><path d="M0 0v'+(n===1?10:6)+'" stroke="#ffe9b0" stroke-width="1"/><g transform="translate(0 '+(n===1?10:6)+')"><rect x="-2" y="-1" width="4" height="3" rx=".7" fill="#ffda83"/><circle cy="6" r="5.6" fill="'+color+'"/><path d="M-5 5Q0 9 5 5" fill="none" stroke="#fff1bc" stroke-width="1.2"/><circle cx="-2" cy="3" r="1.2" fill="#fff9dc"/></g></g></g>';
+ let lamp=0;
+ return playhouse(1).replace('class="stageMark"','class="stageMark holiday"').replace('0 0 212 54','0 0 212 70').replace(/class="bulb b[01]"/g,()=> 'class="chase" style="animation-delay:-'+((lamp++%14)*.134)+'s"')
+ .replace('</g></g><path d="M96','<circle cx="7" cy="13" r="2" fill="#673945"/></g><circle cx="9" cy="22" r="2" fill="#82463b"/></g><path d="M96')
+ .replace('</svg>',bauble(26,46,0,'#e84654')+bauble(58,43,1,'#4fc4ac')+bauble(186,47,2,'#f3a43e')+'<path fill="#ffe2a1" d="M160 50l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z"/></svg>')
+}
+const marks=()=>[winterMark()];
 
 // HIDDEN:  ic('<path d="M28 5H6Q3 5 3 8V24Q3 27 6 27H22M11 12H29M20 12V27" stroke="var(--one)"/>')+'<span>Cinema<b>Theatre</b></span>',
 
@@ -1500,12 +1512,14 @@ document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#head .brand'))return;
 // HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
 // HIDDEN:  origin=[e.clientX,e.clientY];
- origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+// HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+ origin=[e.clientX,e.clientY];
 });
 document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)cancelHold()});
 for(const event of ['pointerup','pointercancel','scroll'])document.addEventListener(event,cancelHold);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#head .brand'))e.preventDefault()});
-document.addEventListener('keydown',e=>{if(e.target.closest('#head .brand')&&e.key==='Enter'&&e.shiftKey){e.preventDefault();logos()}});
+// HIDDEN: document.addEventListener('keydown',e=>{if(e.target.closest('#head .brand')&&e.key==='Enter'&&e.shiftKey){e.preventDefault();logos()}});
+// Logo choice retained in source only.
 // HIDDEN: function modes(){
 
 // HIDDEN:  return '<div class="switch">'+[3,2].map(n=>'<button data-a="mode:'+n+'" aria-pressed="'+(mode===n)+'" aria-label="'+(n===3?L('Grid','Сетка'):L('List','Список'))+'">'+ic(n===3?'<path d="M5 5h9v9H5zM19 5h8v9h-8zM5 19h9v8H5zM19 19h8v8h-8z"/>':'<path d="M5 8h2m5 0h15M5 16h2m5 0h15M5 24h2m5 0h15"/>')+'</button>').join('')+'</div>'
@@ -2042,24 +2056,73 @@ function checkPair(){
  const hash=location.hash;history.replaceState(null,'',location.pathname+location.search);pairAccept(hash)
 }
 window.addEventListener('hashchange',checkPair);
+// HIDDEN: async function pairCamera(){
+// HIDDEN:  tool.close();
+// HIDDEN:  pop(L('Scan QR','Сканировать QR'),'<div class="qrBox"><video id="qrVid" muted playsinline></video><p id="qrRead" role="status"></p></div>');
+// HIDDEN:  const video=$('qrVid'),msg=$('qrRead');let stream;
+// HIDDEN:  const stop=()=>{stream?.getTracks().forEach(t=>t.stop());video.srcObject=null};
+// HIDDEN:  const active=()=>video.isConnected&&tool.open;
+// HIDDEN:  try{
+// HIDDEN:   const detector=new BarcodeDetector({formats:['qr_code']});
+// HIDDEN:   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+// HIDDEN:   if(!active())return stop();
+// HIDDEN:   tool.addEventListener('close',stop,{once:true});video.srcObject=stream;await video.play();
+// HIDDEN:   while(active()&&!document.hidden){
+// HIDDEN:    const code=(await detector.detect(video)).find(v=>v.rawValue.startsWith(pairHome+'#ct1='));
+// HIDDEN:    if(code&&active()){stop();pairAccept(new URL(code.rawValue).hash);return}
+// HIDDEN:    await new Promise(resolve=>setTimeout(resolve,240))
+// HIDDEN:   }
+// HIDDEN:   stop()
+// HIDDEN:  }catch{stop();msg.textContent=L('Use the regular camera app to scan the code.','Отсканируй код обычной камерой телефона.')}
+// HIDDEN: }
 async function pairCamera(){
- tool.close();
- pop(L('Scan QR','Сканировать QR'),'<div class="qrBox"><video id="qrVid" muted playsinline></video><p id="qrRead" role="status"></p></div>');
- const video=$('qrVid'),msg=$('qrRead');let stream;
- const stop=()=>{stream?.getTracks().forEach(t=>t.stop());video.srcObject=null};
+ if(tool.open)tool.close();
+ pop(L('Scan QR code','Сканировать QR'),'<div class="qrBox"><p>'+L('Point the camera at the code on your computer.','Наведи камеру на код на компьютере.')+'</p><video id="qrVid" muted playsinline hidden></video><p id="qrRead" role="status"></p><button id="restartCam" hidden>'+L('Start camera','Включить камеру')+'</button><button id="pickQR">'+L('Choose QR photo','Выбрать фото QR-кода')+'</button><input id="picQR" type="file" accept="image/*" hidden></div>');
+ const video=$('qrVid'),msg=$('qrRead'),retry=$('restartCam'),file=$('picQR');
+ let stream,revision=0;
  const active=()=>video.isConnected&&tool.open;
- try{
-  const detector=new BarcodeDetector({formats:['qr_code']});
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  if(!active())return stop();
-  tool.addEventListener('close',stop,{once:true});video.srcObject=stream;await video.play();
-  while(active()&&!document.hidden){
-   const code=(await detector.detect(video)).find(v=>v.rawValue.startsWith(pairHome+'#ct1='));
-   if(code&&active()){stop();pairAccept(new URL(code.rawValue).hash);return}
-   await new Promise(resolve=>setTimeout(resolve,240))
+ const stop=()=>{revision++;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true;retry.hidden=false};
+ const pause=()=>{if(document.hidden)stop()};
+ document.addEventListener('visibilitychange',pause);
+ const cleanup=()=>{if(active())return;stop();document.removeEventListener('visibilitychange',pause);tool.removeEventListener('close',cleanup)};
+ tool.addEventListener('close',cleanup);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ function decode(source){
+  const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+  if(!w||!h)return false;
+  const scale=Math.min(1,(source===video?960:1800)/Math.max(w,h));
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  const px=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const raw=window.jsQR(px.data,px.width,px.height,{inversionAttempts:'dontInvert'})?.data;
+  if(!raw?.startsWith(pairHome+'#ct1=')||!active())return false;
+  stop();pairAccept(new URL(raw).hash);return true
+ }
+ $('pickQR').onclick=()=>{stop();file.click()};
+ file.onchange=async()=>{
+  const f=file.files[0];file.value='';if(!f)return;
+  stop();const current=revision,url=URL.createObjectURL(f);
+  try{
+   const img=new Image();img.src=url;await img.decode();
+   if(active()&&current===revision&&!decode(img))msg.textContent=L('CinemaTheatre QR not found. Try a closer photo.','QR CinemaTheatre не найден. Попробуй снять крупнее.')
+  }catch{msg.textContent=L('Could not read the image.','Не удалось прочитать фото.')}finally{URL.revokeObjectURL(url)}
+ };
+ async function start(){
+  stop();const current=revision;retry.hidden=true;msg.textContent=L('Starting camera…','Включаю камеру…');
+  try{
+   const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+   if(!active()||current!==revision){camera.getTracks().forEach(t=>t.stop());return}
+   stream=camera;video.srcObject=camera;video.hidden=false;await video.play();msg.textContent='';
+   while(active()&&current===revision){
+    if(video.readyState>=2&&decode(video))return;
+    await new Promise(resolve=>setTimeout(resolve,250))
+   }
+  }catch{
+   if(current!==revision)return;
+   stop();msg.textContent=L('Allow camera access or choose a photo of the code.','Разреши доступ к камере или выбери фото кода.')
   }
-  stop()
- }catch{stop();msg.textContent=L('Use the regular camera app to scan the code.','Отсканируй код обычной камерой телефона.')}
+ }
+ retry.onclick=start;await start()
 }
 
 boot();draw();checkPair();tgRefresh();
@@ -2647,4 +2710,17 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #app .front .hub .zone[data-tone="1"]{--one:#f3a5b8;--two:#98caff;--wash:#692746;--mist:#214972}
 #app .front .hub .zone[data-tone="2"]{--one:#ffca74;--two:#8ce4d9;--wash:#69411d;--mist:#194c53}
 #app .front .zone.textZone h2{padding-right:0}
+#tools .qrBox [hidden]{display:none!important}
+#tools .qrBox video{max-height:39svh;object-fit:contain}
+#app .foot button[data-a=qrReadNow]{flex:0 0 46px;padding:0;color:#ffdfb6}
+#app #head .brand svg.holiday{width:clamp(150px,47vw,199px);margin-top:3px}
+#head .holiday .clapper{transform-origin:5px 16px}
+@media(prefers-reduced-motion:no-preference){
+#head .holiday .clapper{animation:ctSnap 1.12s cubic-bezier(.3,.04,.3,1) both}
+@keyframes ctSnap{0%,100%{transform:rotate(-4deg)}34%{transform:rotate(-11deg)}47%,64%{transform:rotate(1deg)}55%{transform:rotate(-2deg)}78%{transform:rotate(-6deg)}}
+.holiday .bauble{animation:swayCT 2.8s ease-in-out infinite alternate}
+.holiday .bauble1{animation-delay:-1.9s;animation-duration:2.1s}
+.holiday .bauble2{animation-delay:-3.1s;animation-duration:2.6s}
+@keyframes swayCT{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+}
 </style></html>
