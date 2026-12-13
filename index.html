@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><link rel="manifest" href="./manifest.webmanifest"><script src="./capture.js"></script>
+<meta charset="utf-8"><link rel="icon" href="./ct-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-mark-180.png"><link rel="manifest" href="./manifest.webmanifest"><script src="./capture.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101015">
 <title>CinemaTheatre — интерактивный макет</title>
@@ -1382,10 +1382,24 @@ let manual=false,clip='';
 // HIDDEN: let palette=load('ct-home-palette',0);
 let palette=load('ct-home-palette',0);
 // HIDDEN: let identity=load('ct-mark-v1',0),layout=load('ct-layout',0);
-let identity=load('ct-mark-v2',0),layout=load('ct-layout',0);
+// HIDDEN: let identity=load('ct-mark-v2',0),layout=load('ct-layout',0);
+let identity=load('ct-mark-v3',0),layout=load('ct-layout',0);
 const ic=(path)=>'<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
 // HIDDEN: const marks=()=>[logo,
-const marks=()=>[logo,clap('flat'),clap('tilt')];
+// HIDDEN: const marks=()=>[logo,clap('flat'),clap('tilt')];
+function playhouse(i){
+ const lamp=(x,y,n)=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#fff3ac" class="bulb b'+n%2+'"/>';
+ const lights=Array.from({length:14},(_,n)=>lamp(98+n*7.7,11,n)+lamp(98+n*7.7,43,n)).join('');
+ const type=(font,size,fill,spacing)=>'<text x="148" y="35" text-anchor="middle" font-family="'+font+'" font-size="'+size+'" letter-spacing="'+spacing+'" font-weight="bold" fill="'+fill+'">Theatre</text>';
+ const theatre=[
+ '<path fill="#681228" d="M92 5H204V49L193 44V12H103V44L92 49Z"/><path fill="#e8394e" d="M90 5H206Q193 22 174 10Q148 23 122 10Q100 23 90 5M91 7L104 12Q104 28 96 33L103 47L89 49Z M205 7L192 12Q192 28 200 33L193 47L207 49Z"/><path fill="none" stroke="#ffbd68" stroke-width="1.5" d="M91 6Q101 23 122 10Q148 23 174 10Q194 23 205 6 M90 33L97 32M199 32L206 33"/><path fill="#ff6371" d="M94 12L96 30L100 16 M202 12L200 30L196 16"/>'+type('Georgia,serif',24,'#ffe9c6','-.9'),
+ '<path d="M96 7H201L208 14V40L201 47H96L89 40V14Z" fill="#8f182a" stroke="#ff6d57" stroke-width="1.5"/><rect x="94" y="15" width="109" height="24" rx="5" fill="#35121c"/>'+lights+lamp(92,23,1)+lamp(92,31,0)+lamp(205,23,0)+lamp(205,31,1)+type('Arial,sans-serif',23,'#fff1c8','-.9'),
+ '<g class="cap"><path fill="#ff465b" d="M92 21Q84 1 101 10Q114 -4 121 13Q114 8 109 22Z"/><path fill="#f3bd51" d="M99 19Q94 4 111 4Q103 9 105 19Z"/><path fill="#ba1639" d="M92 19Q100 14 111 18L110 22H93Z"/><g fill="#ffe49c"><circle cx="89" cy="10" r="3"/><circle cx="111" cy="4" r="3"/><circle cx="121" cy="13" r="3"/></g></g><text x="91" y="41" font-family="Georgia,serif" font-size="31" font-weight="bold" letter-spacing="-1.7" fill="#ff6574">Theatre</text><path d="M194 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffdc8a"/>'
+ ][i];
+ return '<svg class="stageMark" role="img" aria-label="CinemaTheatre" viewBox="0 0 212 54" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-5 43 29)"><rect x="4" y="18" width="79" height="27" rx="3" fill="var(--one,#ffb193)"/><text x="43" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" letter-spacing="-1.2" fill="#20141b">Cinema</text><g class="clapper">'+Array.from({length:5},(_,k)=>'<path fill="var(--one,#ffb193)" d="M'+(4+k*16)+' 16l5-7h11l-5 7z"/>').join('')+'</g></g>'+theatre+'</svg>'
+}
+const marks=()=>[0,1,2].map(playhouse);
+
 // HIDDEN:  ic('<path d="M28 5H6Q3 5 3 8V24Q3 27 6 27H22M11 12H29M20 12V27" stroke="var(--one)"/>')+'<span>Cinema<b>Theatre</b></span>',
 
 // HIDDEN:  ic('<circle cx="16" cy="16" r="13"/><path d="M10 10h12l-6 13z" fill="var(--two)" stroke="none"/>')+'<span style="font:italic 600 1.15em Georgia">CinemaTheatre</span>',
@@ -1454,7 +1468,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-close')){tool.close();return}
 // HIDDEN:  if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v1',identity);tool.close();draw();return}
- if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v2',identity);tool.close();draw();return}
+// HIDDEN:  if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v2',identity);tool.close();draw();return}
+ if(b.dataset.mark!=null){identity=+b.dataset.mark;put('ct-mark-v3',identity);tool.close();draw();return}
  if(b.matches('#head .brand')&&tool.open){e.stopImmediatePropagation();return}
  if(!/^(yes|no):/.test(b.dataset.a||''))return;
  if(confirmed===b){confirmed=null;return}
@@ -2339,4 +2354,25 @@ html #app .front .hub .scan:before{background:radial-gradient(ellipse at 36% 45%
 #app .front:has(.tgbar) .hub .zone{height:clamp(190px,calc(50svh - 113px),282px);min-height:0}
 #app .front:has(.tgbar) .hub .zone :is(.paper,.display){min-height:0;flex:1}
 }
+/* Third wordmark: hinged slate and a tapered stage apron */
+.cinelogo.tilt{gap:.23em;align-items:center;transform:rotate(-3deg) skewX(-5deg);padding-top:.24em;line-height:1}
+.cinelogo.tilt b{font:800 .91em/1.14 Arial,sans-serif;letter-spacing:-.055em;padding:.08em .29em .09em;border-radius:.06em .06em .17em .17em}
+.cinelogo.tilt b:before{bottom:106%;height:.24em;width:100%;border-radius:.05em;background:repeating-linear-gradient(-54deg,var(--one) 0 .58em,transparent .6em .84em);transform:rotate(-5deg)}
+#app #head .brand .tilt i,.cinelogo.tilt i{font:italic 600 1.18em/1 Georgia,serif;letter-spacing:-.055em;padding:0 .09em .09em 0;border:none}
+.cinelogo.tilt i:before{display:none}
+.cinelogo.tilt i:after{top:auto;bottom:-.05em;left:0;width:100%;height:.14em;transform:none;clip-path:polygon(0 60%,35% 12%,85% 0,100% 30%,68% 45%,18% 100%)}
+#app #head .brand svg.stageMark{width:clamp(132px,46vw,221px);height:auto;max-width:100%;letter-spacing:normal}
+#tools .brand svg.stageMark{width:min(232px,65vw);height:auto;letter-spacing:normal}
+#tools .brand[data-mark]{min-height:77px;justify-content:center}
+.stageMark{overflow:visible}
+.stageMark .clapper{transform-origin:5px 16px;transform:rotate(-4deg)}
+@media(prefers-reduced-motion:no-preference){
+.stageMark .clapper{animation:ctClap .75s ease-out}
+.stageMark .bulb{animation:ctGlow 2.4s ease-in-out infinite alternate}
+.stageMark .b1{animation-delay:-2.4s}
+.stageMark .cap{transform-origin:101px 21px;animation:ctBow .95s ease-out}
+}
+@keyframes ctGlow{from{opacity:.63}to{opacity:1;filter:drop-shadow(0 0 2px gold)}}
+@keyframes ctClap{0%{transform:rotate(-10deg)}40%{transform:rotate(0)}70%{transform:rotate(-6deg)}}
+@keyframes ctBow{0%{transform:rotate(-17deg)}45%{transform:rotate(10deg)}80%{transform:rotate(-3deg)}}
 </style></html>
