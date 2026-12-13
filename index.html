@@ -1659,6 +1659,8 @@ function inputMode(text=draft){
 function preview(text,blocked=false){
  clip=text;
  const d=$('preview');
+ const zone=document.querySelector('.textZone');
+ if(zone)d.style.setProperty('--pasteColor',getComputedStyle(zone).getPropertyValue('--one'));
  $('clipbody').innerHTML='<h2>'+(text?L('Check your text','Проверь текст'):blocked?L('Clipboard unavailable','Нет доступа к буферу'):L('No text to paste','В буфере нет текста'))+'</h2>'+(text?'<pre>'+esc(text)+'</pre>':'<p>'+L('Choose Enter manually, then paste into the text field.','Нажми «Ввести вручную» и вставь текст в открывшееся поле.')+'</p>')+'<div class="row">'+btn('cancelClip',L('Cancel','Отмена'))+btn('editClip',text?L('Edit','Изменить'):L('Enter manually','Ввести вручную'))+(text?btn('confirmClip',L('Find titles','Найти'),'hot'):'')+'</div>';
  if(!d.open)d.showModal();
 }
@@ -2604,7 +2606,8 @@ controls();entrance();
 #app .dock{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;padding:14px 0 max(14px,env(safe-area-inset-bottom));background:#101015eb;backdrop-filter:blur(16px);box-shadow:0 -10px 22px #101015aa;margin-top:16px;z-index:5}
 #app .dock button{border-radius:15px;font-size:16px;min-height:54px}
 #app .dock button:first-child{background:#302c3f;color:#e3d6ff}
-#app .dock button:last-child,#preview .hot{background:#aff3d6;color:#122b23}
+/* HIDDEN: #app .dock button:last-child,#preview .hot{background:#aff3d6;color:#122b23} */
+#app .dock button:last-child{background:var(--one);color:#231821}
 #preview{background:#211e28;padding:24px;width:min(510px,94vw);max-height:90svh;overflow:auto}
 #preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40svh;overflow:auto;background:#14121a;padding:14px;font:15px/1.6 Manrope;border-radius:13px}
 #preview p{margin:14px 0}
@@ -3069,4 +3072,14 @@ body[data-shelftone="2"]{--shelfA:#522c28;--shelfB:#35222d;--shelfInk:#ffead8;--
 #dialog .ctRelated h3{grid-column:1/-1}
 #dialog .ctRelated button{display:block;color:white;text-align:left;overflow-wrap:anywhere;white-space:normal;background:none;padding:0;align-self:start;border:none;font-size:14px}
 #dialog .ctRelated img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;margin-bottom:8px}
+body dialog{color-scheme:dark;--ink:#faf6f3;--muted:#c9c4d2}
+body #preview,body #tools,body #dialog{color:#faf6f3}
+body #preview{box-sizing:border-box;padding:clamp(15px,4vw,24px)}
+#preview #clipbody :is(h2,p,pre){color:#faf6f3;opacity:1}
+#preview #clipbody h2{margin:0 0 14px;font-size:clamp(21px,5vw,25px)}
+#preview #clipbody pre{margin:0 0 16px;border:1px solid #ffffff17;font-family:Manrope,system-ui,sans-serif}
+#preview .row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#preview #clipbody button{border:1px solid #ffffff24;border-radius:14px;min-height:45px;padding:8px 13px;background:#ffffff09;color:#f8f2ef;font-weight:600}
+#preview #clipbody button.hot,#preview #clipbody button[data-a=editClip]:last-child{margin-left:auto;background:var(--pasteColor,#ffb193);color:#211821;border-color:#fff5;font-weight:750}
+@media(max-width:370px){#preview #clipbody button.hot{width:100%}#preview #clipbody button{flex-grow:1}}
 </style></html>
