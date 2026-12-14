@@ -1235,7 +1235,8 @@ function suggestions(j,q){
 // Personal collection rule: Pending is exclusive with personal lists.
 // Second Screen is independent; queue/archive actions never call place().
 let forceFamily=false,busy=false;
-const destination=()=>forceFamily?{mine:false,second:true,target:'later'}:prefs;
+// HIDDEN: const destination=()=>forceFamily?{mine:false,second:true,target:'later'}:prefs;
+const destination=()=>dest8();
 function footer2(){
 // HIDDEN: Original app & connection
 //  return '<div class="foot">'+btn('config',L('Shelf settings','Настроить полки'))+(PRIVATE?btn('demo',L('Try demo','Демопример')):btn('sync',L('Sync','Обновить'))+'<a href="./classic.html">'+L('Original app & connection','Прежнее приложение и подключение')+'</a>')+'</div>'
@@ -1404,13 +1405,15 @@ function exists(x){
 }
 function badges(x){
  const a=[];
- if(m(x)&&!forceFamily)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
+// HIDDEN:  if(m(x)&&!forceFamily)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
+ if(m(x)&&destination().mine)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
 // HIDDEN:  if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Watched','Просмотренные'):L('To download','Нужно скачать')));
  if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Archive','Архив'):L('Active','Актуальные')));
  return a.map(t=>'<span class="existing">'+t+'</span>').join('')
 }
 function matchCard(q,j){
- const x=entries[q.i],done=exists(x),open=done&&m(x)&&!forceFamily;
+// HIDDEN:  const x=entries[q.i],done=exists(x),open=done&&m(x)&&!forceFamily;
+ const x=entries[q.i],done=exists(x),open=done&&m(x)&&destination().mine;
  const label=done?(open?L('Open','Открыть'):L('View list','К списку')):L('Approve','Принять');
  return '<article class="item match"><img loading="lazy" alt="" src="'+poster(x.id)+'"><div><h3>'+heading(x)+'</h3><small>'+esc(L(x.title,x.original))+'</small>'+badges(x)+(q.reason==='year'||q.reason==='actor'?'<small>'+L('Possible match','Возможное совпадение')+'</small>':'')+'<p>'+esc(L(plots[q.i],r(x).plot))+'</p></div><blockquote><b>'+L('Source context','Контекст')+'</b>'+esc(q.line)+'</blockquote><div class="row">'+btn(done?(open?'film:'+q.i:inArchive(x)?'archive':'queue'):'yes:'+j,label,'hot')+btn('no:'+j,L('Dismiss','Пропустить'),'dismiss')+(alt===j?'':btn('alt:'+j,L('Change match','Заменить'),'swap'))+'</div>'+(alt===j?inlineChoice(j):'')+'</article>'
 }
@@ -1486,7 +1489,8 @@ const count=()=>entries.filter(x=>m(x)?.status==='later').length;
 // HIDDEN: const later=()=>btn('later',status().later+' · '+count());
 const later=()=>btn('later',status().later+' <b>'+count()+'</b>');
 // HIDDEN: const go=v=>{view=v;draw();scrollTo(0,0)};
-const go=v=>{if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
+// HIDDEN: const go=v=>{if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
+const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
 function draw(){
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre · '+L('My movies','Моё кино');
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre / '+L('My movies','Моё кино');
@@ -1509,10 +1513,13 @@ function draw(){
   $('head').querySelectorAll('.foot button').forEach(el=>{el.title=el.textContent;el.setAttribute('aria-label',el.title)});
   syncUI()
  }
- $('screen').innerHTML=({home,review,done,later:organize,catalog,family,inbox,tgPanel,vkReview})[view]();
+// HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family,inbox,tgPanel,vkReview})[view]();
+ $('screen').innerHTML=({home,review,done,later:organize,catalog,family,inbox,tgPanel,vkReview,vkInbox8})[view]();
+ if(['vkReview','review','tgPanel'].includes(view)&&!forceFamily)$('screen').insertAdjacentHTML('afterbegin',batchBar8());
  if(view==='review'&&vkLine>=0){
   $('screen').insertAdjacentHTML('afterbegin',btn('vkBack',L('Back to VK review','К разбору ВК')));
-  if(queue.length&&m(entries[queue[0].i]))$('screen').insertAdjacentHTML('beforeend',btn('vkExisting',L('Confirm existing title','Подтвердить совпадение'),'hot'))
+// HIDDEN:   if(queue.length&&m(entries[queue[0].i]))$('screen').insertAdjacentHTML('beforeend',btn('vkExisting',L('Confirm existing title','Подтвердить совпадение'),'hot'))
+  if(queue.length&&exists(entries[queue[0].i]))$('screen').insertAdjacentHTML('beforeend',btn('vkExisting',L('Confirm existing title','Подтвердить совпадение'),'hot'))
  }
  if(tgPost&&view==='done'){
    $('screen').innerHTML='<section class="caught"><h2>'+L('Suggestions checked','Варианты проверены')+'</h2><p>'+L('Mark this post reviewed to remove it from Inbox.','Нажми «Разобрано», чтобы убрать пост из входящих.')+'</p></section>';
@@ -1698,7 +1705,8 @@ function home(){
  const images=(pictures.length?pictures.slice(-2):[poster(entries[1].id),poster(entries[0].id)]).map(u=>'<img alt="" src="'+u+'">').join('');
  const art='<div class="paper" aria-hidden="true"><div class="sheetback"></div><div class="note"><b>“</b><i></i><i></i><i></i><i></i></div></div>';
  const entry=manual?'<textarea id="draft" aria-label="'+L('Text or link','Текст или ссылка')+'" placeholder="'+L('Title, message, actor or year','Название, сообщение, актёр или год')+'">'+esc(draft)+'</textarea><div class="actions" id="draftTools">'+draftTools()+'</div>'+btn('fold',L('Close editor','Свернуть поле'),'subaction'):art+btn('paste',L('Paste','Вставить'),'hot primary')+btn('manual',draft?L('Edit text','Изменить текст'):L('Enter manually','Ввести вручную'),'subaction');
- const shots='<div class="display" data-a="choose" style="cursor:pointer">'+images+'</div>'+btn('choose',L('Choose screenshots','Выбрать скриншоты'),'hot primary')+(pictures.length?btn('clear',L('Clear','Убрать')+' '+pictures.length,'subaction'):'<span class="space"></span>');
+// HIDDEN:  const shots='<div class="display" data-a="choose" style="cursor:pointer">'+images+'</div>'+btn('choose',L('Choose screenshots','Выбрать скриншоты'),'hot primary')+(pictures.length?btn('clear',L('Clear','Убрать')+' '+pictures.length,'subaction'):'<span class="space"></span>');
+ const shots='<div class="display" data-a="choose" style="cursor:pointer">'+images+'</div>'+btn('choose',L('Choose','Выбрать'),'hot primary')+(pictures.length?btn('clear',L('Clear','Убрать')+' '+pictures.length,'subaction'):'<span class="space"></span>');
 // HIDDEN:  return '<p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>'+(pictures.length?'<p>'+L('Demo only. Enter the title from your screenshot manually.','В демо введи название со скриншота вручную.')+'</p>':'')+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+'<div class="foot">'+later()+btn('demo',L('Try demo','Демопример'))+'</div>';
 // HIDDEN:  const options=['Ivory','Iris','Ember'].map((title,i)=>'<button data-pick="'+i+'" data-palette="'+i+'" title="'+title+'" aria-label="'+title+'" aria-pressed="'+(palette===i)+'"><i></i><i></i><i></i></button>').join('');
 
@@ -1709,7 +1717,8 @@ function home(){
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-amber="'+amberText+'"><button class="toneSwitch" data-a="tone" aria-label="'+toneName()+'" title="'+toneName()+'"><span></span></button><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+spotlight()+'</div>';
- return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
+// HIDDEN:  return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
+ return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+sources8()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
 }
 function inputMode(text=draft){
  draft=text;manual=true;demo=false;go('home');$('draft').focus();
@@ -1748,6 +1757,49 @@ function cleanScreen7(text){
  const upper=lines.filter(l=>/^[А-ЯЁA-Z]{5,}(?:\s+[А-ЯЁA-Z]+)*$/u.test(l));
  return (upper.length?upper:lines).join('\n')
 }
+let batch8=null;
+function dest8(){
+ if(forceFamily)return {mine:false,second:true,target:'later'};
+ if(vkLine>=0||view==='vkReview')return vkReviews[vkId]?.dest||prefs;
+ return batch8||prefs
+}
+function batchBar8(){
+ const d=dest8();
+ return '<div class="batch8"><span>'+L('On approval','После подтверждения')+'</span>'+btn('batch8',(d.mine?status()[d.target]:'')+(d.second?(d.mine?' + ':'')+secondName():'')+(forceFamily?'':' ▾'))+'</div>'
+}
+function configureBatch8(){
+ if(forceFamily||busy)return;
+ const d=dest8(),vk=vkLine>=0||view==='vkReview';
+ pop(L('Save approved titles to','Куда сохранять фильмы'),'<div id="dest8">'+Object.entries(status()).map(([key,title])=>'<label><input type="radio" name="dest8" value="'+key+'" '+(d.mine&&d.target===key?'checked':'')+'>'+title+'</label>').join('')+'<label><input type="radio" name="dest8" value="only" '+(!d.mine?'checked':'')+'>'+L('Second Screen only','Только второй экран')+'</label><label><input type="checkbox" id="extra8" '+(d.second?'checked':'')+'>'+L('Also add to Second Screen','Также добавить на второй экран')+'</label><p>'+L('Applies to this batch. Existing lists and archived titles stay unchanged.','Только для этой пачки. Личные списки уже добавленных фильмов и архив не изменятся.')+'</p><button id="apply8">'+L('Apply','Применить')+'</button></div>');
+ const box=$('dest8'),selected=()=>box.querySelector(':checked[name=dest8]').value;
+ const check=()=>{$('extra8').disabled=selected()==='only';if(selected()==='only')$('extra8').checked=true};
+ box.onchange=check;check();
+ $('apply8').onclick=()=>{
+  const target=selected(),choice={target:target==='only'?'later':target,mine:target!=='only',second:$('extra8').checked};
+  if(vk){vkReviews[vkId].dest=choice;put(vkKey7,vkReviews)}else batch8=choice;
+  tool.close();draw()
+ }
+}
+function vkList8(){return Object.keys(vkReviews).filter(k=>/^-\d+_\d+$/.test(k)).reverse()}
+function remaining8(p){return !p.checked||!p.parts.length||p.parts.some(v=>!v.done)}
+function sources8(){
+ const n=vkList8().filter(k=>remaining8(vkReviews[k])).length;
+ return btn('tg','Telegram <b>'+ (tgError?'!':tgItems.length)+'</b>','srcT8')+btn('vkInbox','<span aria-hidden="true">VK</span>'+L('Inbox','Входящие')+' <b>'+n+'</b>','srcV8')
+}
+function vkInbox8(){
+ const rows=vkList8();
+ return '<section class="vk7 inbox8"><h1>'+L('VK Inbox','Входящие ВК')+'</h1><label>'+L('Post link','Ссылка на запись')+'<input id="vkUrl8" type="url" autocomplete="off" placeholder="https://vk.ru/wall…"></label><p>'+L('Paste the link, then add the text and comments. The wall is not synced automatically.','Вставь ссылку, затем добавь текст и комментарии. Автоматической синхронизации со стеной нет.')+'</p>'+btn('vkAdd8',L('Open post review','Разобрать запись'),'hot')+'<div role="status" id="vkError8"></div>'+rows.map(k=>{
+ const p=vkReviews[k],left=p.parts.filter(v=>!v.done).length;
+ return btn('vkResume8:'+k,'<strong>VK #'+k.split('_')[1]+'</strong><span>'+esc((p.text||p.comments||L('Draft','Черновик')).slice(0,90))+'</span><small>'+(!p.started?L('Draft','Черновик'):left?L('Remaining ','Осталось ')+left:!p.checked?L('Check comments','Проверь комментарии'):L('Reviewed','Разобрано'))+'</small>','vkEntry8')
+ }).join('')+'</section>'
+}
+function capture8(){
+ if(view!=='vkReview'||!$('vkText'))return;
+ const post=vkReviews[vkId];if(!post)return;
+ post.text=$('vkText').value;post.comments=$('vkComments').value;post.checked=$('vkChecked').checked;put(vkKey7,vkReviews)
+}
+document.addEventListener('input',capture8);
+
 const vkKey7=ns+'vkReviews';
 const vkReviews=load(vkKey7,{});
 let vkId='',vkLine=-1;
@@ -1755,14 +1807,16 @@ const wallId=text=>String(text).match(/^https?:\/\/(?:m\.)?vk\.(?:ru|com)\/wall(
 function vkStart(text){
  const [url,...rest]=text.trim().split(/\r?\n/),key=wallId(url.trim());if(!key)return false;
  vkId=key;
- if(!vkReviews[key])vkReviews[key]={text:rest.join('\n'),comments:'',checked:false,parts:[],started:false};
+// HIDDEN:  if(!vkReviews[key])vkReviews[key]={text:rest.join('\n'),comments:'',checked:false,parts:[],started:false};
+ if(!vkReviews[key])vkReviews[key]={text:rest.join('\n'),comments:'',checked:false,parts:[],started:false};put(vkKey7,vkReviews);
  vkLine=-1;go('vkReview');return true
 }
 function vkReview(){
  const post=vkReviews[vkId];if(!post)return home();
  const link='https://vk.ru/wall'+vkId,href=ext(link,L('Original post','Оригинал'));
  const ready=post.checked&&post.parts.length&&post.parts.every(part=>part.done);
- const title='<div class="row"><h2 class="push">VK #'+vkId.split('_')[1]+'</h2>'+href+'</div>';
+// HIDDEN:  const title='<div class="row"><h2 class="push">VK #'+vkId.split('_')[1]+'</h2>'+href+'</div>';
+ const title=btn('vkInbox',L('VK Inbox','Входящие ВК'))+'<div class="row"><h2 class="push">VK #'+vkId.split('_')[1]+'</h2>'+href+'</div>';
  if(!post.started)return title+'<div class="vk7"><p>'+L('Paste the post and each comment separately. Put one title per line.','Вставь текст записи и комментарии по отдельности. Каждое название с новой строки.')+'</p><label>'+L('Post','Запись')+'<textarea id="vkText">'+esc(post.text)+'</textarea></label><label>'+L('Comments and replies','Комментарии и ответы')+'<textarea id="vkComments">'+esc(post.comments)+'</textarea></label><label><input id="vkChecked" type="checkbox" '+(post.checked?'checked':'')+'> '+L('I checked all comments and replies','Я проверил все комментарии и ответы')+'</label>'+btn('vkStage',L('Start review','Начать разбор'),'hot')+'</div>';
  return title+'<div class="vk7">'+btn('vkEdit',L('Edit post and comments','Изменить запись и комментарии'))+
  post.parts.map((p,j)=>'<article><small>'+ (p.comment?L('Comment','Комментарий'):L('Post','Запись'))+'</small><h3>'+esc(p.line)+'</h3>'+(p.done?'<p>'+esc(p.done)+'</p>'+btn('vkUndo:'+j,L('Recheck','Перепроверить')):btn('vkSearch:'+j,L('Search online','Искать онлайн'),'hot')+btn('vkSkip:'+j,L('Dismiss','Отклонить')))+'</article>').join('')+
@@ -1866,7 +1920,8 @@ const meta=x=>esc([duration(x),x.genres.map(genre).join(', ')].filter(Boolean).j
 // HIDDEN:  const list=themes();
 // HIDDEN:  return '<div class="themeNav">'+btn('themeBack',L('← My Collection','← Моя коллекция'),'softVault')+'<div>'+list.map(([name],j)=>j===i?'':btn('theme:'+j,esc(name))).join('')+'</div></div><div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(list[i][0])+'</h2></div>'
 // HIDDEN: }
-const routePage=v=>['home','catalog','later','family'].includes(v);
+// HIDDEN: const routePage=v=>['home','catalog','later','family'].includes(v);
+const routePage=v=>['home','catalog','later','family','vkInbox8','inbox'].includes(v);
 const routeState=()=>({ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
 history.scrollRestoration='manual';
 function savePosition(){
@@ -1875,6 +1930,7 @@ function savePosition(){
 function visit(v,opts={}){
  savePosition();
  if(tgPost)tgLeave();
+ vkLine=-1;batch8=null;
  filters=opts.filters||{};archive=false;searchSecond='';forceFamily=false;
  personalFilter='';pendingOnly=!!opts.pending;showN=48;view=v;
  history.pushState({...routeState(),y:0},'',location.href);
@@ -1886,7 +1942,7 @@ window.addEventListener('popstate',e=>{
  if(tool.open)tool.close();
  if($('dialog').open)$('dialog').close();
  if(tgPost)tgLeave();
- view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
+ vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
  personalFilter=state.personalFilter||'';pendingOnly=!!state.pendingOnly;searchSecond=state.searchSecond||'';
  draw();scrollTo(0,state.y||0)
 });
@@ -2001,6 +2057,10 @@ document.onclick=async e=>{
 // HIDDEN:  case 'home':return go('home');
  case 'cancelFamily':forceFamily=false;break;
  case 'config':configure();return;
+ case 'batch8':return configureBatch8();
+ case 'vkInbox':if(busy)return;batch8=null;vkLine=-1;return view==='home'?visit('vkInbox8'):go('vkInbox8');
+ case 'vkResume8':if(!busy&&vkList8().includes(k)){vkId=k;vkLine=-1;go('vkReview')}return;
+ case 'vkAdd8':if(!vkStart($('vkUrl8').value))$('vkError8').textContent=L('Use the link to a single VK wall post.','Нужна ссылка на конкретную запись на стене ВК.');return;
  case 'vkEdit':vkReviews[vkId].started=false;return go('vkReview');
  case 'vkStage':return vkStage();
  case 'vkUndo':return vkFinish(i,'');
@@ -2008,12 +2068,14 @@ document.onclick=async e=>{
  case 'vkReady':return vkReady();
  case 'vkSkip':if(confirm(L('Dismiss this line?','Отклонить строку?')))vkFinish(i,L('Dismissed','Отклонено'));return;
  case 'vkSearch':if(busy)return;vkLine=i;forceFamily=false;draft=vkReviews[vkId].parts[i].line;return onlineSearch();
- case 'vkExisting':if(vkLine>=0&&queue.length&&m(entries[queue[0].i])){const x=entries[queue[0].i];vkFinish(vkLine,name(x)+' ('+x.year+')')}return;
+// HIDDEN:  case 'vkExisting':if(vkLine>=0&&queue.length&&m(entries[queue[0].i])){const x=entries[queue[0].i];vkFinish(vkLine,name(x)+' ('+x.year+')')}return;
+ case 'vkExisting':if(vkLine>=0&&queue.length&&exists(entries[queue[0].i])){const x=entries[queue[0].i];vkFinish(vkLine,name(x)+' ('+x.year+')')}return;
  case 'tgHide':tgHidden=tgItems.map(p=>p.id).join(',');break;
  case 'tgSync':return tgRefresh();
- case 'tg':if(!busy&&!tgSaving)return go('inbox');return;
+// HIDDEN:  case 'tg':if(!busy&&!tgSaving)return go('inbox');return;
+ case 'tg':if(!busy&&!tgSaving)return view==='home'?visit('inbox'):go('inbox');return;
  case 'tgOpen':{
-  const p=tgItems[i];if(!p||busy||tgSaving)return;
+  const p=tgItems[i];if(!p||busy||tgSaving)return;batch8=null;
   tgPrior={draft,manual,demo,family:forceFamily};forceFamily=false;demo=false;
   tgPost={...p,input:p.text};go('tgPanel');if(p.photo)await tgRead();return
  }
@@ -2165,7 +2227,8 @@ async function tgRefresh(){
   tgItems=data.items;tgError=false
  }catch{tgError=true}finally{
   tgLoading=false;
-  if($('tgStrip'))$('tgStrip').innerHTML=tgStrip();
+// HIDDEN:   if($('tgStrip'))$('tgStrip').innerHTML=tgStrip();
+  if($('tgStrip'))$('tgStrip').innerHTML=sources8();
   if(view==='inbox')draw()
  }
 }
@@ -2440,7 +2503,8 @@ function spotlight(){
  const pool=entries.filter(m).sort(mix);
  if(!pool.length)return '';
  const lead=pool.filter(x=>videoPrefs.enabled&&(loopFor(x)||clipFor(x))).sort((a,b)=>Number(!!loopFor(b))-Number(!!loopFor(a)));
- const items=[...new Set([...lead.slice(0,5),...pool.filter(wideFor).slice(0,2),...pool])].slice(0,10);
+// HIDDEN:  const items=[...new Set([...lead.slice(0,5),...pool.filter(wideFor).slice(0,2),...pool])].slice(0,10);
+ const items=(videoPrefs.enabled&&videoPrefs.auto&&lead.length>1?lead:[...new Set([...lead,...pool.filter(wideFor),...pool])]).slice(0,10);
  return '<section class="spot"><div id="spotRail" tabindex="0" aria-label="'+L('Spotlight. Swipe to browse','В фокусе. Листай свайпом')+'" data-items="'+items.map(idx).join(',')+'"></div></section>'
 }
 function watchRail(el){
@@ -2451,7 +2515,8 @@ function watchRail(el){
  function render(){
   clear();
   const x=pool[pos],i=idx(x);focusId=x.id;
-  el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<img alt="" src="'+esc(poster(x.id))+'"><span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+// HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<img alt="" src="'+esc(poster(x.id))+'"><span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+  el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span><b>'+L('Details','Подробнее')+'</b>','spotInfo')+'</article>';
   el.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=+b.dataset.pos;render()});
   el.querySelector('.stillBtn').setAttribute('aria-label',name(x));
   if(active)start()
@@ -2460,12 +2525,14 @@ function watchRail(el){
   if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||!videoPrefs.auto||document.querySelector('dialog[open]'))return;
   const x=pool[pos],slot=el.querySelector('.spotVideo'),loop=loopFor(x);
   if(loop){
-   const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
+// HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
+   const v=playingCT=document.createElement('video');v.src=loop;v.loop=false;v.onended=()=>{if(playingCT===v)step(1)};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)step(1)};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
    v.play().catch(()=>{if(playingCT===v)clear()});return
   }
   if(!clipFor(x))return;
   const frame=playingCT=document.createElement('iframe');frame.className='spotFrame';fillFrame(frame,x,true);
-  frame.src+='&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+// HIDDEN:   frame.src+='&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  frame.src+='&start=12&end=27&enablejsapi=1&origin='+encodeURIComponent(location.origin);
   slot.append(frame);
   const fail=()=>{if(frame===playingCT)clear()};
   timer=setTimeout(()=>{if(!frame.classList.contains('ready'))fail()},10000);
@@ -2580,7 +2647,8 @@ function stories(){
   $('sNext').onclick=()=>show(1);
   $('sOpen').onclick=()=>{modal.close();film(idx(x))};
   const frame=document.createElement('iframe');fillFrame(frame,x,true);
-  frame.src+='&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+// HIDDEN:   frame.src+='&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  frame.src+='&start=12&end=27&enablejsapi=1&origin='+encodeURIComponent(location.origin);
   $('sFilm').append(frame);
   $('sPause').disabled=$('sSound').disabled=true;
   const fail=()=>{if(token===run)$('sNote').innerHTML=ext('https://www.youtube.com/watch?v='+clipFor(x),L('Open on YouTube','Открыть на YouTube'))};
@@ -2623,7 +2691,8 @@ function videoSettings(){
 // HIDDEN: tool.addEventListener('close',observeCovers,{once:true});
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Trailers play through YouTube when a title has a video link.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
- pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','На главной трейлеры идут по очереди. Нажми на постер под видео, чтобы открыть карточку. IMDb открывается отдельно.')+'</small></div>');
+// HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','На главной трейлеры идут по очереди. Нажми на постер под видео, чтобы открыть карточку. IMDb открывается отдельно.')+'</small></div>');
+ pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Home plays short muted previews. Open Details for the full trailer.','На главной короткие превью без звука. Полный трейлер доступен в карточке.')+'</small></div>');
  const v=$('ctVideos'),a=$('ctAuto');v.checked=videoPrefs.enabled;a.checked=videoPrefs.auto;a.disabled=!v.checked;
 // HIDDEN:  v.onchange=a.onchange=()=>{a.disabled=!v.checked;videoPrefs.enabled=v.checked;videoPrefs.auto=a.checked;put('ct-preview-settings',videoPrefs);if(view==='catalog')draw()}
  v.onchange=a.onchange=()=>{a.disabled=!v.checked;videoPrefs.enabled=v.checked;videoPrefs.auto=a.checked;put('ct-preview-settings',videoPrefs);if(view==='catalog'||view==='home')draw()}
@@ -3444,4 +3513,66 @@ body #app .art7 .full7{z-index:1}
 #app #spotRail .spotInfo>span{display:block;max-height:68px}
 #app #spotRail .spotInfo>span>span{display:inline}
 #dialog .ctRelated{touch-action:pan-y}
+#app:has(.front){background:radial-gradient(ellipse at 12% 20%,#18304b55,transparent 58%),radial-gradient(ellipse at 95% 35%,#77342e33,transparent 56%)}
+#app #tgStrip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#app #tgStrip button{display:flex;align-items:center;gap:9px;padding:12px 14px;min-height:54px;border:1px solid #ffffff0f;border-radius:19px;color:#faf8ff;background:linear-gradient(122deg,#273448,#232635);font-size:15px;letter-spacing:-.25px;font-weight:650}
+#app #tgStrip .srcV8{background:linear-gradient(122deg,#352f44,#362831)}
+#app #tgStrip svg{color:#90d3ff}
+#app #tgStrip .srcV8 span{color:#d9b8ff;font-size:16px;letter-spacing:-1px;font-weight:850}
+#app #tgStrip b{margin-left:auto;background:#ffffff14;font-size:13px;border-radius:10px;padding:4px 7px}
+#app .batch8{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px;padding:9px 12px;border-radius:18px;background:linear-gradient(112deg,#302937,#272432);font-size:14px}
+#app .batch8 button,#app .vkEntry8{white-space:normal;height:auto;color:#ffcaab;background:#ffc49710;min-height:44px}
+#tools #dest8{display:grid;gap:7px}
+#tools #dest8 label{display:flex;gap:10px;background:#ffffff09;padding:10px;border-radius:13px}
+#tools #dest8 label:has(:checked){background:#ffc59b21}
+#tools #dest8 label:last-of-type{margin-top:7px;border-top:1px solid #ffffff16;color:#d9c8ff}
+#tools #apply8{background:#ffbc9b;color:#281817;font-weight:700}
+#app .inbox8 input,#app .vk7 textarea{background:#14131c;border:1px solid #ffffff22;border-radius:16px;min-height:50px;width:100%;margin-top:8px;padding:12px;color:#fff;font-size:16px}
+#app .vk7 label{font-weight:600}
+#app .inbox8 p,#app .vk7 p{color:#c3bdce;line-height:1.55;margin:0}
+#app .inbox8 .vkEntry8{display:grid;text-align:left;gap:6px;padding:15px;border-radius:17px;background:#272330;color:#fff;overflow-wrap:anywhere;justify-items:start;justify-content:stretch}
+#app .vkEntry8 small,#app #vkError8{color:#ffc19d}
+#app .front #spotRail .spotCard{position:relative;border-radius:26px;border:1px solid #ffffff10;overflow:hidden;background:#1f1b27}
+#app .front #spotRail .spotVideo{height:clamp(200px,55vw,395px)}
+#app .front #spotRail .spotInfo{height:79px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:8px;text-align:left}
+#app .front #spotRail .spotInfo b{border-radius:24px;padding:11px 15px;background:#100e16aa;border:1px solid #ffffff26;color:white;font-size:14px;font-weight:600}
+#app .front #spotRail .spotInfo>span{font-size:clamp(18px,4.8vw,25px);font-weight:750;line-height:1.35;letter-spacing:-.65px}
+#app .front #spotRail .spotInfo small{color:#e0dce5;letter-spacing:-.2px}
+#app .front #spotRail .steps7{padding:0 16px;gap:4px}
+#app .front #spotRail .steps7 button:before{height:3px}
+#app #spotRail .spotCard:not(:has(iframe)) .spotVideo{height:calc(clamp(200px,55vw,395px) + 97px)}
+#app #spotRail .spotCard:not(:has(iframe)) .spotInfo{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#090911dd);height:104px;padding-top:30px}
+#app #spotRail .spotCard:not(:has(iframe)) .steps7{position:absolute;top:6px;left:0;right:0;z-index:2}
+#app #spotRail .spotCard:not(:has(iframe)) .steps7 button:before{background:#ffffff60}
+#app #spotRail .spotCard:not(:has(iframe)) .steps7 [aria-current=true]:before{background:#fff}
+#app #spotRail .spotCard:not(:has(iframe)) .full7{height:calc(100% - 77px);top:8px}
+#app #spotRail .art7 .haze7{filter:blur(18px) brightness(.65)}
+#app #spotRail .native7{object-fit:contain}
+#app .front .hub{margin-top:0;gap:10px}
+#app .front .hub:not(:has(textarea)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .front .hub:not(:has(textarea)) .zone{padding:13px;gap:4px;display:flex;flex-direction:column;min-width:0;min-height:0;height:clamp(198px,30svh,310px);border-radius:23px}
+#app .front .hub:not(:has(textarea)) .zone h2{font-size:clamp(15px,3.8vw,22px);line-height:1.15;letter-spacing:-.5px}
+#app .front .hub:not(:has(textarea)) .zone .primary{padding:5px 6px;font-size:16px;min-height:46px;width:100%;gap:6px;white-space:normal}
+#app .front .hub:not(:has(textarea)) .zone :is(.paper,.display){min-height:0;flex:1}
+#app .front .hub:not(:has(textarea)) .zone .space{display:block;height:24px;min-height:24px}
+#app .front .hub:not(:has(textarea)) .zone .subaction{font-size:12px;min-height:24px;line-height:1.1;padding:2px;height:24px}
+#app .front .hub:not(:has(textarea)) .paper>div,#app .front .hub:not(:has(textarea)) .display img{height:min(105%,145px);max-width:51%}
+@media(max-width:550px){
+ #app .front .hub:not(:has(textarea)) .zone{height:clamp(178px,calc(100svh - 554px),262px);padding:11px 9px}
+ #app .front .hub:not(:has(textarea)) .zone .primary{font-size:14px}
+ #app #tgStrip button{font-size:14px;gap:6px;padding:9px;min-height:48px}
+ #app .front #spotRail .spotInfo{padding-inline:13px}
+ #app .front #spotRail .spotInfo b{padding:10px 12px;font-size:13px}
+}
+#app .front #spotRail .steps7{display:flex;width:100%;height:18px;gap:4px;box-sizing:border-box}
+#app .front #spotRail .steps7 button{display:flex;align-items:center;justify-content:stretch;min-height:18px;min-width:0;width:auto;padding:0;border:none}
+#app .front #spotRail .steps7 button:before{display:block;width:100%;flex:1}
+#app .front .hub:not(:has(textarea)){width:100%;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
+#app .front .hub:not(:has(textarea)) .zone{width:100%;max-width:none;box-sizing:border-box}
+@media(max-width:365px){#app #tgStrip button{font-size:13px;gap:4px;padding:7px}#app #tgStrip b{padding:4px}#app .front .hub:not(:has(textarea)) .zone h2{font-size:14px}}
+#app .front #spotRail .spotInfo>span{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#app .front #spotRail .spotInfo small{margin-top:3px;line-height:1.25}
+#app .front #spotRail .spotInfo>span span{display:inline}
+#app #spotRail .spotCard:not(:has(iframe)) .spotInfo{background:linear-gradient(transparent,#0b0a12d9 65%,#0b0a12eb);height:124px;padding-top:42px}
+#app #spotRail .spotCard:not(:has(iframe)) .wide7 .full7{mask-image:linear-gradient(#000 84%,transparent 100%);height:calc(100% - 46px);top:0}
 </style></html>
