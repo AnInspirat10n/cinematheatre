@@ -1,11 +1,11 @@
 /* HIDDEN: первоначальная версия кешировала только оболочку приложения.
    Запросы к Apps Script и постеры шли мимо кеша. */
-const VERSION = 'ct-2026.12.14-6';   // = APP_VERSION в index.html и version.json
+const VERSION = 'ct-2026.12.14-7';   // = APP_VERSION в index.html и version.json
 const SHELL = ['./', 'index.html','classic.html', 'capture.js','qr.js','jsQR.js', 'manifest.webmanifest', 'ct-ticket-180.png', 'ct-ticket.svg', 'ct-ticket-192.png', 'ct-ticket-512.png'];
 const POSTERS = 'ct-posters-v1';
 const OCR = 'ct-ocr-v1';
 const POSTER_LIMIT = 240;
-const POSTER_HOSTS = new Set(['m.media-amazon.com', 'st.kp.yandex.net', 'avatars.mds.yandex.net']);
+const POSTER_HOSTS = new Set(['images.metahub.space','m.media-amazon.com', 'st.kp.yandex.net', 'avatars.mds.yandex.net']);
 const OCR_PATH = new URL('ocr/', self.registration.scope).pathname;
 
 self.addEventListener('install', e => {
