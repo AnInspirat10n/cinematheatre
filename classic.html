@@ -325,7 +325,7 @@ const store = {
 };
 
 /* ---------- связь с таблицей ---------- */
-const APP_VERSION = '2026.12.17-1';   // меняется вместе с version.json и sw.js
+const APP_VERSION = '2026.12.17-2';   // меняется вместе с version.json и sw.js
 const params = new URLSearchParams(location.search);
 const DEMO_URL = params.get('demo');                  // локальный предпросмотр: ?demo=путь_к_catalog.json
 const settings = Object.assign({ url: '', token: '' }, store.get('settings', {}));
