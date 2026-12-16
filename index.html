@@ -1177,13 +1177,17 @@ function shelfBlock(){
 function configure(){
  const labels={...status(),mom:secondName()};
 // HIDDEN:  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><label><input id="toMine" type="checkbox" '+(prefs.mine?'checked':'')+'> '+L('My Collection','Моя коллекция')+'</label><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><label><input type="checkbox" id="toHer" '+(prefs.second?'checked':'')+'> '+L('Add to download queue','Добавлять в очередь скачивания')+'</label><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
+// HIDDEN:  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.filter(k=>k!=='mom').map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.filter(k=>k!=='mom').map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
+ tool.querySelector('header').insertAdjacentHTML('afterend','<div class="quick10">'+btn(ru?'en':'ru',L('Language　EN','Язык　RU'))+btn('videoSettings',L('Video','Видео'))+(PRIVATE?btn('demo',L('Try demo','Демо')):btn('sync',L('Sync','Синхронизация')))+'</div>');
+
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<a class="sheetConnect" href="./classic.html#connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</a>');
 // HIDDEN:  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</button>');
- tool.insertAdjacentHTML('beforeend',btn('videoSettings',L('Video previews','Видеопревью'),'sheetConnect'));
+// HIDDEN:  tool.insertAdjacentHTML('beforeend',btn('videoSettings',L('Video previews','Видеопревью'),'sheetConnect'));
+
  if(!PRIVATE)tool.insertAdjacentHTML('beforeend','<button class="sheetConnect" data-a="connect">'+L('Google Sheets connection','Подключение Google Таблиц')+'</button>');
  const panel=document.createElement('div');panel.className='prefTools';
  const oldRow=$('backup').parentElement;
@@ -1504,12 +1508,14 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button title="'+L('Hold to choose a logo','Удерживай для выбора логотипа')+'"')+colors()+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre" title="Hold to change logo"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
+ $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<div id="tgStrip">'+sources8()+'</div>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
  if(view==='home'){
-  $('head').querySelector('.lang').insertAdjacentHTML('beforebegin',footer2());
+// HIDDEN:   $('head').querySelector('.lang').insertAdjacentHTML('beforebegin',footer2());
+
   $('head').querySelectorAll('.foot button').forEach(el=>{el.title=el.textContent;el.setAttribute('aria-label',el.title)});
   syncUI()
  }
@@ -1734,7 +1740,8 @@ function home(){
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+footer2()+spotlight()+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+tgStrip()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
 // HIDDEN:  return '<div class="front" data-palette="'+palette+'">'+spotlight()+'<div id="tgStrip">'+sources8()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
- return '<div class="front" data-palette="'+palette+'"><div class="feature9">'+spotlight()+'<div id="tgStrip">'+sources8()+'</div></div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
+// HIDDEN:  return '<div class="front" data-palette="'+palette+'"><div class="feature9">'+spotlight()+'<div id="tgStrip">'+sources8()+'</div></div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
+ return '<div class="front" data-palette="'+palette+'"><div class="feature9">'+spotlight()+'</div><p class="lead">'+L('Paste a recommendation or add a screenshot.','Вставь текст, ссылку или скриншот.')+'</p><div class="hub"><section class="zone textZone" data-tone="'+textTone+'"><h2>'+L('Add text or a link','Добавить текст или ссылку')+'</h2>'+entry+'</section><section class="zone scan" data-tone="'+shotTone+'"><h2>'+L('Add screenshots','Добавить скриншоты')+'</h2>'+shots+'</section></div>' +(PRIVATE&&pictures.length?'<p>'+L('Enter the screenshot title manually in this offline copy.','В этой копии впиши название вручную.')+'</p>':'')+'<div class="shelfbar">'+btn('catalog','<strong>'+L('My Collection','Моя коллекция')+'</strong><b>'+entries.filter(m).length+'</b><i aria-hidden="true">→</i>','vault')+later()+'</div>'+''+'</div>';
 }
 function inputMode(text=draft){
  draft=text;manual=true;demo=false;go('home');$('draft').focus();
@@ -2075,7 +2082,8 @@ document.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const [a,k,v]=b.dataset.a.split(':'),i=+k;
  switch(a){
- case 'en':case 'ru':ru=a==='ru';put('ct-ru',ru);break;
+// HIDDEN:  case 'en':case 'ru':ru=a==='ru';put('ct-ru',ru);break;
+ case 'en':case 'ru':ru=a==='ru';put('ct-ru',ru);if(tool.open){draw();configure();return}break;
 // HIDDEN:  case 'home':return go('home');
  case 'cancelFamily':forceFamily=false;break;
  case 'config':configure();return;
@@ -2531,7 +2539,8 @@ function spotlight(){
  const pool=entries.filter(m).sort(mix);
  if(!pool.length)return '';
 // HIDDEN:  const lead=pool.filter(x=>videoPrefs.enabled&&(loopFor(x)||clipFor(x))).sort((a,b)=>Number(!!loopFor(b))-Number(!!loopFor(a)));
- if(videoPrefs.format==='stories')return classic9(pool);
+// HIDDEN:  if(videoPrefs.format==='stories')return classic9(pool);
+
  const lead=pool.filter(x=>videoPrefs.enabled&&(loopFor(x)||clipFor(x))).sort((a,b)=>Number(!!loopFor(b))-Number(!!loopFor(a)));
 // HIDDEN:  const items=[...new Set([...lead.slice(0,5),...pool.filter(wideFor).slice(0,2),...pool])].slice(0,10);
  const items=(videoPrefs.enabled&&videoPrefs.auto&&lead.length>1?lead:[...new Set([...lead,...pool.filter(wideFor),...pool])]).slice(0,10);
@@ -2547,7 +2556,11 @@ function watchRail(el){
   const x=pool[pos],i=idx(x);focusId=x.id;
 // HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<img alt="" src="'+esc(poster(x.id))+'"><span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
 // HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span><b>'+L('Details','Подробнее')+'</b>','spotInfo')+'</article>';
-  el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+// HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+  const classic=videoPrefs.format==='stories';
+  const thumb=classic&&poster(x.id)?'<img alt="" src="'+esc(poster(x.id))+'">':'';
+  el.innerHTML='<article class="spotCard '+(classic?'classic10':'cinema10')+'"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div>'+btn('film:'+i,thumb+'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+  const img=el.querySelector('.spotInfo img');if(img)img.onerror=()=>img.hidden=true;
   el.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=+b.dataset.pos;render()});
   el.querySelector('.stillBtn').setAttribute('aria-label',name(x));
   if(active)start()
@@ -2557,7 +2570,8 @@ function watchRail(el){
   const x=pool[pos],slot=el.querySelector('.spotVideo'),loop=loopFor(x);
   if(loop){
 // HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
-   const v=playingCT=document.createElement('video');v.src=loop;v.loop=false;v.onended=()=>{if(playingCT===v)step(1)};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)step(1)};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
+// HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=false;v.onended=()=>{if(playingCT===v)step(1)};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)step(1)};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
+   const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.onended=()=>{if(playingCT===v)v.currentTime=0};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)v.currentTime=0};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
    v.play().catch(()=>{if(playingCT===v)clear()});return
   }
   if(!clipFor(x))return;
@@ -2571,7 +2585,8 @@ function watchRail(el){
    if(frame!==playingCT)return;
    player=new YT.Player(frame,{events:{
     onReady:e=>{if(playingCT===frame){e.target.mute();e.target.playVideo()}},
-    onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)step(1)},
+// HIDDEN:     onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)step(1)},
+    onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)clear()},
     onAutoplayBlocked:fail,onError:fail
    }})
   }).catch(fail)
@@ -2727,7 +2742,8 @@ function videoSettings(){
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','Трейлеры открываются через YouTube, если у фильма есть ссылка на видео.')+'</small></div>');
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','На главной трейлеры идут по очереди. Нажми на постер под видео, чтобы открыть карточку. IMDb открывается отдельно.')+'</small></div>');
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Home plays short muted previews. Open Details for the full trailer.','На главной короткие превью без звука. Полный трейлер доступен в карточке.')+'</small></div>');
- pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Stories','Истории')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
+// HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Stories','Истории')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
+ pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Classic','Классика')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
  const updateFormat9=()=>$('format9').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((videoPrefs.format||'banner')===b.dataset.format)));
  updateFormat9();
  $('format9').onclick=e=>{const b=e.target.closest('[data-format]');if(!b)return;videoPrefs.format=b.dataset.format;put('ct-preview-settings',videoPrefs);updateFormat9();if(view==='home')draw()};
@@ -3660,4 +3676,27 @@ body #app .art7 .full7{z-index:1}
  #app .front .hub .zone h2{font-size:16px}
 }
 .caption9{z-index:2}.open9{z-index:3}
+#app #head .corner10,#app #head #tgStrip{display:flex;align-items:center;margin:0;gap:4px}
+#app #head .corner10{margin-left:auto}
+#app #head #tgStrip button.social9,#app #head .gear10{position:relative;display:grid;place-items:center;min-height:42px;width:42px;height:42px;padding:3px;border:0;background:transparent}
+#app #head #tgStrip svg{width:33px;height:33px}
+#app #head .gear10{border-radius:50%;background:#ffffff0b;border:1px solid #ffffff20;color:#ffbe99}
+#app #head #tgStrip b{position:absolute;right:-2px;top:-3px;min-width:20px;line-height:16px;padding:0 4px;border:2px solid #1e1922;background:#ff4e56;color:white;border-radius:20px;font-size:12px}
+#app #spotRail:focus{outline:none}#app #spotRail:focus-visible{border-radius:26px;box-shadow:0 0 0 2px #ffc59980}
+#tools .quick10{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#tools .quick10 button{display:flex;align-items:center;justify-content:center;flex:1 0 auto;gap:6px;font-size:14px;color:#ffe1ce;background:#392c31;padding:10px}
+#app .front .feature9 #spotRail .spotCard .spotVideo{height:clamp(210px,35vw,420px)}
+#app .front .feature9 #spotRail .spotCard .spotInfo{position:relative;inset:auto;height:auto;min-height:78px;background:#191720;padding:12px 16px;justify-content:start;gap:13px;width:100%;box-sizing:border-box}
+#app .front .feature9 #spotRail .spotCard .spotInfo span,#app .front .feature9 #spotRail .spotCard .spotInfo small{display:block;max-height:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.32;-webkit-line-clamp:unset}
+#app .front .feature9 #spotRail .spotCard .spotInfo span span{display:inline}
+#app .front .feature9 #spotRail .spotCard .spotInfo small{margin-top:4px;font-size:14px}
+#app .front .feature9 #spotRail .spotCard .spotInfo img{width:51px;flex-shrink:0;border-radius:7px}
+#app .front .feature9 #spotRail .spotCard .art7 .full7{top:0;height:100%;mask-image:none}
+#app .front .feature9 #spotRail .cinema10 .spotInfo{margin-top:-36px;padding-top:36px;background:linear-gradient(transparent,#14121c 36px)}
+@media(max-width:800px){
+#app .front .feature9 #spotRail .spotCard .spotVideo{height:clamp(190px,29svh,310px)}
+#app .front .feature9 #spotRail .spotCard .spotInfo{padding-inline:13px}
+}
+@media(max-width:360px){#app #head .corner10,#app #head #tgStrip{gap:0}#app #head .brand{max-width:48%}}
+
 </style></html>
