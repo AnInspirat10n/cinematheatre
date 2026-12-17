@@ -1468,6 +1468,8 @@ function modes(){
 }
 function viewName(n){return ({3:L('Grid','Сетка'),2:L('List','Список'),4:L('Panorama','Панорама'),5:L('Wall','Стена')})[n]}
 function cards(rows){
+ $('grid').classList.toggle('tracks15',music15&&filters.theme!=null&&mode===2);
+ if($('grid').classList.contains('tracks15')){$('grid').innerHTML=rows.slice(0,showN).map(row15).join('')+(rows.length>showN?btn('moreGrid',L('Show more','Показать ещё')):'')||L('No results','Нет результатов');return}
  $('grid').innerHTML=rows.slice(0,showN).map(x=>{
  const title=heading(x),i=idx(x),image=mode===4?r(x).bg:poster(x.id);
 // HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
@@ -1535,7 +1537,29 @@ const later=()=>btn('later',status().later+' <b>'+count()+'</b>');
 // HIDDEN: const go=v=>{view=v;draw();scrollTo(0,0)};
 // HIDDEN: const go=v=>{if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
 const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
+let music15=localStorage.getItem('ct.layout')==='spotify';
+function dots15(i){return '<button class="dots15" data-a="actions15:'+i+'" aria-label="'+L('More actions','Ещё действия')+'">•••</button>'}
+function actions15(i){
+ const x=entries[i],d=m(x);if(!d)return;
+ const sheet=document.createElement('dialog');sheet.id='sheet15';
+ const url=/^tt\d+$/.test(x.id)?'https://www.imdb.com/title/'+x.id+'/':'';
+ const actions=[
+ ['connect',L('View details','Подробнее'),()=>film(i)],
+ ['config',L('Add to lists','Добавить в списки'),()=>edit12(i)],
+ ...(url?[['tg',L('Open IMDb','Открыть IMDb'),()=>window.open(url,'_blank','noopener')]]:[]),
+ ...(navigator.share?[['sync',L('Share','Поделиться'),()=>navigator.share({title:name(x),text:name(x)+' ('+x.year+')',...(url?{url}:{})}).catch(()=>{})]]:[])];
+ sheet.innerHTML='<header><img alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><div><strong>'+esc(name(x))+'</strong><small>'+x.year+' / '+(d.pending?L('Pending','Не разобрано'):status()[d.status]||'')+((inQueue(x)||inArchive(x))?' / Secret Folder':'')+'</small></div></header>'+actions.map(([icon,t])=>'<button>'+ctIcon(icon)+t+'</button>').join('');
+ document.body.append(sheet);railCleanup?.();sheet.showModal();
+ sheet.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{sheet.close();actions[j][2]()});
+ sheet.onclick=e=>{if(e.clientY<sheet.getBoundingClientRect().top||e.clientX<sheet.offsetLeft||e.clientX>sheet.offsetLeft+sheet.offsetWidth)sheet.close()};
+ let y;sheet.ontouchstart=e=>y=sheet.scrollTop?null:e.touches[0].clientY;
+ sheet.ontouchmove=e=>{if(y!=null)sheet.style.translate='0 '+Math.max(0,e.touches[0].clientY-y)+'px'};
+ sheet.ontouchend=e=>{if(y!=null&&e.changedTouches[0].clientY-y>70)sheet.close();sheet.style.translate=''};
+ sheet.onclose=()=>{sheet.remove();if(view==='home'&&!document.querySelector('dialog[open]'))observeCovers()}
+}
+function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Pending','Не разобрано'):status()[m(x).status]||'')+'</small></span>')+dots15(idx(x))+'</div>'}
 function draw(){
+ document.body.classList.toggle('music15',music15);
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre · '+L('My movies','Моё кино');
  $('dialog').querySelector('.close').setAttribute('aria-label',L('Close','Закрыть'));
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre / '+L('My movies','Моё кино');
@@ -1551,7 +1575,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre" title="Hold to change logo"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<div id="tgStrip">'+sources8()+'</div>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+ $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<button id="switch15" data-a="layout15" aria-label="'+L('Switch layout','Сменить оформление')+'">'+(music15?'Spotify':'Cinema')+'</button>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -1577,6 +1602,13 @@ function draw(){
  if(view==='catalog')results();
  pickers($('screen'));observeCovers();
  dock14();if(view==='catalog'&&filters.theme!=null){const host=document.querySelector('.header13');tint14(host,entries[themes()[filters.theme][1][0]])}
+ if(music15&&view==='home'&&!forceFamily&&!manual&&document.querySelector('.front')){
+ const front=document.querySelector('.front'),items=entries.filter(m).sort(mix);
+ front.insertAdjacentHTML('afterbegin','<section class="mix15">'+themeTiles().replace('</div>', '<button data-a="theme:5">'+mosaic14(themes()[5][1])+'<span>'+titles11()[5]+'</span></button></div>')+'</section>');
+ const clips=items.filter(x=>videoPrefs.enabled&&(loopFor(x)||clipFor(x))&&x.id!==focusId).slice(0,4);
+ if(clips.length){front.insertAdjacentHTML('beforeend',clips.map(x=>'<div class="feature9"><section class="spot"><div class="feed15" data-items="'+idx(x)+'"></div></section></div>').join(''));observeCovers()}
+ front.insertAdjacentHTML('beforeend','<section class="mix15"><h2>'+L('From your collection','Из коллекции')+'</h2>'+items.slice(0,8).map(row15).join('')+'</section>')
+ }
  const rail11=$('tonight11');
  if(rail11){
   let start11=null,moved11=false;
@@ -2063,7 +2095,10 @@ function themeHeader(i){
 // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
 // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
  const ids=themes()[i][1],still=db[[3,7,2,9,10,1][i]].bg;
- return '<div class="themeBanner header13" style="--still:url('+still+')"><div><h2>'+esc(name)+'</h2><small>'+L('Titles','В подборке')+' <b>'+ids.length+'</b></small></div></div>'
+// HIDDEN:  if(!music15) return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+// HIDDEN:  return '<div class="themeBanner header13" style="--still:url('+still+')"><div><h2>'+esc(name)+'</h2><small>'+L('Titles','В подборке')+' <b>'+ids.length+'</b></small>'+ (ids.length?btn('random15','⤨ '+L('Shuffle','Случайный фильм'),'shuffle15'):'')+'</div></div>'
+ if(!music15) return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+ return '<div class="themeBanner header13" style="--still:url('+still+')"><div>'+btn('catalog','← '+L('Collection','Коллекция'))+mosaic14(ids)+'<h2>'+esc(name)+'</h2><small>'+L('Titles','В подборке')+' <b>'+ids.length+'</b></small>'+ (ids.length?btn('random15','⤨ '+L('Shuffle','Случайный фильм'),'shuffle15'):'')+'</div></div>'
 }
 function discoverCT(i){
  return '<section id="discoverCT"><div class="chapter"><h2>'+L('Discover','Другие подборки')+'</h2></div>'+themeTiles(i)+'</section>'
@@ -2183,6 +2218,9 @@ document.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const [a,k,v]=b.dataset.a.split(':'),i=+k;
  switch(a){
+ case 'layout15':music15=!music15;localStorage.setItem('ct.layout',music15?'spotify':'cinema');draw();return;
+ case 'actions15':return actions15(i);
+ case 'random15':{const a=themes()[filters.theme][1].filter(j=>m(entries[j]));if(a.length)film(a[Math.floor(Math.random()*a.length)]);return}
  case 'dock14':return navigate14(k);
  case 'entry14':
   tool.close();if(view!=='home')visit('home');
@@ -2338,7 +2376,8 @@ document.onclick=async e=>{
 // HIDDEN:  }
 // HIDDEN:  case 'themeBack':if(history.state?.ctTheme)history.back();else leaveTheme();return;
 // HIDDEN:  case 'shelf':if(k==='mom')filters.mom=!filters.mom;else filters.shelf=filters.shelf===k?'':k;break;
- case 'theme':return visit('catalog',{filters:{theme:i}});
+// HIDDEN:  case 'theme':return visit('catalog',{filters:{theme:i}});
+ case 'theme':if(music15)mode=2;return visit('catalog',{filters:{theme:i}});
 // HIDDEN:  case 'discover':$('discoverCT').scrollIntoView({block:'start',behavior:'smooth'});return;
  // HIDDEN: case 'discover':$('discoverCT').scrollIntoView({block:'start',behavior:'smooth'});return;
  case 'shelf':if(k==='later')return visit('later');return visit('catalog',{filters:{shelf:k}});
@@ -2726,7 +2765,9 @@ function spotlight(){
  return '<section class="spot"><div id="spotRail" tabindex="0" aria-label="'+L('Spotlight. Swipe to browse','В фокусе. Листай свайпом')+'" data-items="'+items.map(idx).join(',')+'"></div></section>'
 }
 let paused13=null;
+let owner15;
 function watchRail(el){
+ let observerCT;
  const pool=el.dataset.items.split(',').map(i=>entries[+i]);
  let pos=Math.max(0,pool.findIndex(x=>x.id===focusId)),timer,active=false,player;
 // HIDDEN:  function clear(){clearTimeout(timer);player?.destroy?.();player=null;stopCover()}
@@ -2744,7 +2785,8 @@ function watchRail(el){
   const a=el.querySelector('.audio13');if(a)a.disabled=!playingCT||(!player?.unMute&&playingCT.tagName!=='VIDEO')
  }
  function progress13(p){const bar=el.querySelector('.line13 i');if(bar)bar.style.transform='scaleX('+Math.min(1,Math.max(0,p||0))+')'}
- function clear(){clearTimeout(timer);clearInterval(clock13);player?.destroy?.();player=null;stopCover();silent=true;paint13(false);progress13(0)}
+// HIDDEN:  function clear(){clearTimeout(timer);clearInterval(clock13);player?.destroy?.();player=null;stopCover();silent=true;paint13(false);progress13(0)}
+ function clear(){clearTimeout(timer);clearInterval(clock13);player?.destroy?.();player=null;if(owner15===el){stopCover();owner15=null}silent=true;paint13(false);progress13(0)}
  function bind13(i){
   icon13('.plus13','add',L('Add to lists','Добавить в списки'));
   el.querySelector('.plus13').onclick=()=>edit12(i);
@@ -2769,20 +2811,24 @@ function watchRail(el){
  el.peek11=n=>pool.length>1?pool[(pos+n+pool.length)%pool.length]:null;
  function render(){
   clear();
-  const x=pool[pos],i=idx(x);focusId=x.id;
+// HIDDEN:   const x=pool[pos],i=idx(x);focusId=x.id;
+  const x=pool[pos],i=idx(x);if(el.id)focusId=x.id;
 // HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<img alt="" src="'+esc(poster(x.id))+'"><span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
 // HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span><b>'+L('Details','Подробнее')+'</b>','spotInfo')+'</article>';
 // HIDDEN:   el.innerHTML='<article class="spotCard"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div><div class="steps7">'+pool.map((y,j)=>'<button aria-label="'+(j+1)+'" aria-current="'+(j===pos)+'" data-pos="'+j+'"></button>').join('')+'</div>'+btn('film:'+i,'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
   const classic=videoPrefs.format==='stories';
-  const thumb=classic&&poster(x.id)?'<img alt="" src="'+esc(poster(x.id))+'">':'';
+// HIDDEN:   const thumb=classic&&poster(x.id)?'<img alt="" src="'+esc(poster(x.id))+'">':'';
+  const thumb=(music15||classic)&&poster(x.id)?'<img alt="" src="'+esc(poster(x.id))+'">':'';
   el.innerHTML='<article class="spotCard '+(classic?'classic10':'cinema10')+'"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div>'+btn('film:'+i,thumb+'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
   const video=videoPrefs.enabled&&(loopFor(x)||clipFor(x));
-  const card=el.querySelector('.spotCard');
+// HIDDEN:   const card=el.querySelector('.spotCard');
+  if(!music15){if(active)start();return} const card=el.querySelector('.spotCard');
   card.classList.toggle('youtube13',!!video&&!loopFor(x));
   card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" class="plus13"></button>'+(video?'<button type="button" class="audio13"></button><button type="button" class="toggle13"></button>':'')+'</div>');
   if(video)el.querySelector('.spotVideo').insertAdjacentHTML('beforeend','<div class="line13"><i></i></div>');
   if(!card.classList.contains('youtube13'))el.querySelector('.spotVideo').append(card.querySelector('.keys13'));
   bind13(i);
+  card.insertAdjacentHTML('beforeend',dots15(i));
   const img=el.querySelector('.spotInfo img');if(img)img.onerror=()=>img.hidden=true;
   el.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=+b.dataset.pos;render()});
   el.querySelector('.stillBtn').setAttribute('aria-label',name(x));
@@ -2791,7 +2837,9 @@ function watchRail(el){
 // HIDDEN:  function start(){
  function start(manual=false){
 // HIDDEN:   if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||!videoPrefs.auto||document.querySelector('dialog[open]'))return;
-  if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||(!manual&&(!videoPrefs.auto||paused13===pool[pos].id))||document.querySelector('dialog[open]'))return;
+// HIDDEN:   if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||(!manual&&(!videoPrefs.auto||paused13===pool[pos].id))||document.querySelector('dialog[open]'))return;
+  if(!el.isConnected||view!=="home"||document.hidden||!navigator.onLine||!videoPrefs.enabled||(!manual&&(!videoPrefs.auto||paused13===pool[pos].id))||document.querySelector('dialog[open]'))return;
+  if(owner15!==el)owner15?.release15?.();owner15=el;
   const x=pool[pos],slot=el.querySelector('.spotVideo'),loop=loopFor(x);
   if(loop){
 // HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
@@ -2826,8 +2874,10 @@ function watchRail(el){
    }})
   }).catch(fail)
  }
- if(!el.dataset.swipe){swipe7(el,n=>el.step7(n));el.dataset.swipe='1'}
- el.step7=step;railCleanup=clear;render();
+// HIDDEN:  if(!el.dataset.swipe){swipe7(el,n=>el.step7(n));el.dataset.swipe='1'}
+ if(pool.length>1&&!el.dataset.swipe){swipe7(el,n=>el.step7(n));el.dataset.swipe='1'}
+// HIDDEN:  el.step7=step;railCleanup=clear;render();
+ el.step7=step;el.release15=clear;el.dispose15=()=>{observerCT?.disconnect();clear()};render();
 // HIDDEN:  observerCT=new IntersectionObserver(changes=>{if(!el.isConnected)return;active=changes[0].intersectionRatio>=.55;if(active)start();else clear()},{threshold:[0,.55]});
  observerCT=new IntersectionObserver(changes=>{if(!el.isConnected||observerCT!==watch13)return;
  const ratio=changes[changes.length-1].intersectionRatio;
@@ -2889,8 +2939,9 @@ function playInline(i,auto){
 //
 let railCleanup;
 function observeCovers(){
-// HIDDEN:  observerCT?.disconnect();stopCover();if($('spotRail')){watchRail($('spotRail'));return}
- railCleanup?.();railCleanup=null;observerCT?.disconnect();stopCover();if($('spotRail')){watchRail($('spotRail'));return}
+// HIDDEN: // HIDDEN:  observerCT?.disconnect();stopCover();if($('spotRail')){watchRail($('spotRail'));return}
+// HIDDEN:  observerCT?.disconnect();stopCover();if(view==='home'&&$('spotRail')){watchRail($('spotRail'));return}
+ railCleanup?.();railCleanup=null;observerCT?.disconnect();stopCover();if($('spotRail')){const rails=[$('spotRail'),...document.querySelectorAll('.feed15')];rails.forEach(watchRail);railCleanup=()=>rails.forEach(el=>el.dispose15());return}
 // HIDDEN:  if(!window.IntersectionObserver)return;
  if(view!=='home'||!window.IntersectionObserver)return;
  observerCT=new IntersectionObserver(changes=>{
@@ -2903,7 +2954,8 @@ function observeCovers(){
  },{threshold:[0,.62]});
  document.querySelectorAll('.playCover').forEach(el=>observerCT.observe(el.closest('.spotCard,.hero')))
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCover();else observeCovers()});
+// HIDDEN: document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCover();else observeCovers()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){railCleanup?.();stopCover()}else observeCovers()});
 let youtubeReady;
 function loadPlayer(){
  if(window.YT?.Player)return Promise.resolve();
@@ -3041,17 +3093,20 @@ async function ctPost(url,fields,timeout=45000){
 }
 
 function mosaic14(ids){
+ if(!music15)return '';
  const pool=ids.map(j=>entries[j]).filter(x=>x&&poster(x.id)).sort(mix);
  if(!pool.length)return '';
  return '<span class="mosaic14" aria-hidden="true">'+pool.slice(0,4).map(x=>'<img alt="" loading="lazy" src="'+esc(poster(x.id))+'">').join('')+'</span>'
 }
 function quick14(){
+ if(!music15)return '';
  return '<div class="quick14" role="group" aria-label="'+L('Type','Тип')+'">'+[['',L('All','Все')],['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]].map(([k,t])=>btn('quick14:'+k,t,'',(filters.type||'')===k)).join('')+'</div>'
 }
 function dock14(){
  let nav=$('dock14');
  if(!nav){nav=document.createElement('nav');nav.id='dock14';document.body.append(nav)}
- const visible=['home','catalog','later','family'].includes(view)&&!forceFamily;
+// HIDDEN:  const visible=['home','catalog','later','family'].includes(view)&&!forceFamily;
+ const visible=music15&&['home','catalog','later','family'].includes(view)&&!forceFamily;
  document.body.classList.toggle('hasDock14',visible);
  nav.hidden=!visible;
  if(!visible)return;
@@ -3077,6 +3132,7 @@ function navigate14(k){
  if(next===view&&(next==='home'||!Object.keys(filters).length))scrollTo(0,0);else visit(next)
 }
 function tint14(host,x){
+ if(!music15){host?.classList.remove('tinted14');return}
  if(!host||!x)return;
  const url=poster(x.id)||r(x).bg;
  if(!url)return;
@@ -3727,8 +3783,8 @@ body[data-shelftone="2"]{--shelfA:#522c28;--shelfB:#35222d;--shelfInk:#ffead8;--
 #app .spotTop{display:flex;align-items:center;gap:7px;margin-bottom:8px}
 #app .spotTop strong{margin-right:auto;font-size:19px;letter-spacing:-.6px}
 #app .spotTop button{width:42px;padding:0;min-height:40px;font-size:20px}
-#spotRail{display:grid;grid-auto-flow:column;grid-auto-columns:min(91%,560px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-#spotRail::-webkit-scrollbar{display:none}
+:is(#spotRail,.feed15){display:grid;grid-auto-flow:column;grid-auto-columns:min(91%,560px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+:is(#spotRail,.feed15)::-webkit-scrollbar{display:none}
 #app .spotCard{position:relative;display:flex;align-items:end;gap:5px;scroll-snap-align:start;aspect-ratio:16/9;min-height:180px;border-radius:20px;background:center/cover #201d26;overflow:hidden;padding:13px}
 #app .spotCard .spotName{background:none;border:none;text-align:left;min-width:0;flex:1;font-size:clamp(18px,4vw,25px);padding:0;letter-spacing:-.6px;line-height:1.18;color:white;overflow-wrap:anywhere}
 #app .spotName:before{content:'';position:absolute;inset:0}
@@ -3782,7 +3838,7 @@ body #preview{box-sizing:border-box;padding:clamp(15px,4vw,24px)}
 #app .spotTop button:not(.storyKey){display:grid;place-items:center;width:40px;height:40px;min-height:40px;border-radius:50%;font:26px/1 Arial;padding:0 0 3px;background:#ffffff0b}
 #app .spotTop button.storyKey{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:max-content;width:auto;padding:0 14px;min-height:40px;border-radius:30px;font-size:14px;white-space:nowrap;background:#ffc4a916;color:#ffc4a9;border:1px solid #ffc4a938}
 #app .spotTop .storyKey svg{width:17px}
-#app #spotRail{grid-auto-columns:100%;width:100%;gap:10px}
+#app :is(#spotRail,.feed15){grid-auto-columns:100%;width:100%;gap:10px}
 #app .spotCard{display:block;position:relative;min-width:0;aspect-ratio:auto;padding:0;min-height:0;background:#1f1e26;border-radius:19px}
 #app .spotVideo{position:relative;width:100%;height:clamp(200px,28vw,370px);overflow:hidden}
 #app .spotVideo .stillBtn,#app .spotFrame{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}
@@ -3818,18 +3874,18 @@ body #preview{box-sizing:border-box;padding:clamp(15px,4vw,24px)}
 @media(max-width:370px){#app .spotTop button.storyKey{padding:0 9px}#app .spotTop .storyKey svg{display:none}}
 html{overflow-x:clip;overscroll-behavior-x:none;scrollbar-gutter:stable}
 body:has(dialog[open]){overflow:hidden}
-#app #spotRail{display:block;touch-action:pan-y pinch-zoom;overflow:hidden;user-select:none;cursor:grab}
-#app #spotRail img{-webkit-user-drag:none}
-#app #spotRail .spotVideo{height:clamp(200px,49vw,380px)}
-#app #spotRail .spotCard{background:linear-gradient(115deg,#27232e,#191920);border:1px solid #ffffff0f}
+#app :is(#spotRail,.feed15){display:block;touch-action:pan-y pinch-zoom;overflow:hidden;user-select:none;cursor:grab}
+#app :is(#spotRail,.feed15) img{-webkit-user-drag:none}
+#app :is(#spotRail,.feed15) .spotVideo{height:clamp(200px,49vw,380px)}
+#app :is(#spotRail,.feed15) .spotCard{background:linear-gradient(115deg,#27232e,#191920);border:1px solid #ffffff0f}
 #app .steps7{display:flex;padding:0 12px;gap:4px;position:relative}
 #app .steps7 button{min-width:0;height:18px;min-height:0;flex:1;background:none;border:0;padding:0;display:grid;align-items:center}
 #app .steps7 button:before{content:'';height:3px;background:#ffffff30;border-radius:4px}
 #app .steps7 [aria-current=true]:before{background:#ffbb98}
-#app #spotRail .spotInfo{padding:0 14px 11px;min-height:58px;line-height:1.2}
-#app #spotRail .spotInfo span{display:block;min-width:0;max-width:100%}
-#app #spotRail .spotInfo img{flex:none}
-#app #spotRail .native7{object-fit:contain;pointer-events:none;background:#090810}
+#app :is(#spotRail,.feed15) .spotInfo{padding:0 14px 11px;min-height:58px;line-height:1.2}
+#app :is(#spotRail,.feed15) .spotInfo span{display:block;min-width:0;max-width:100%}
+#app :is(#spotRail,.feed15) .spotInfo img{flex:none}
+#app :is(#spotRail,.feed15) .native7{object-fit:contain;pointer-events:none;background:#090810}
 .art7{display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#16141c}
 body #app .art7 img,body #dialog .art7 img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;transform:none;z-index:0}
 body #app .art7 .haze7,body #dialog .art7 .haze7{object-fit:cover;filter:blur(20px) brightness(.46);transform:scale(1.2)}
@@ -3847,20 +3903,20 @@ body #app .art7 .full7{z-index:1}
 #dialog .cinestill .art7+div{padding:16px}
 #dialog #details{touch-action:pan-y pinch-zoom}
 #app .pending7{display:flex;justify-content:space-between;width:100%;margin:12px 0;color:#ffceab}
-#app #spotRail .spotInfo{height:80px;justify-content:start}
-#app #spotRail .spotInfo>span{display:block;flex:1}
-#app #spotRail .spotInfo>span span{display:inline}
-#app #spotRail .spotInfo>span small{display:block}
-#app #spotRail .spotInfo img{width:42px}
+#app :is(#spotRail,.feed15) .spotInfo{height:80px;justify-content:start}
+#app :is(#spotRail,.feed15) .spotInfo>span{display:block;flex:1}
+#app :is(#spotRail,.feed15) .spotInfo>span span{display:inline}
+#app :is(#spotRail,.feed15) .spotInfo>span small{display:block}
+#app :is(#spotRail,.feed15) .spotInfo img{width:42px}
 #dialog .previewTitle,#dialog .cinestill>div{touch-action:pan-y;cursor:grab}
-#app .front:has(#spotRail) .shelfbar{margin-bottom:0}
+#app .front:has(:is(#spotRail,.feed15)) .shelfbar{margin-bottom:0}
 .vk7{display:grid;gap:14px}.vk7 textarea{display:block;width:100%;margin-top:8px;min-height:130px;padding:14px;color:#fff;background:#15151b;border:1px solid #ffffff25;border-radius:14px;font:16px/1.5 system-ui}.vk7 article{padding:16px;border-radius:16px;background:#ffffff09;overflow-wrap:anywhere}.vk7 article button{margin:4px}.vk7 label input{width:20px;height:20px;vertical-align:middle}
 #app .hero.portraitHero7{background:radial-gradient(ellipse at 90% 50%,#513647,#1a1924 80%)}
 #app .hero.portraitHero7>img{position:absolute;width:33%;height:65%;object-fit:contain;right:4%;top:16%;transform:none;z-index:-1;border-radius:10px}
 #app .hero.portraitHero7 .titling{width:60%;overflow-wrap:anywhere}
-#app #spotRail .spotInfo span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#app #spotRail .spotInfo>span{display:block;max-height:68px}
-#app #spotRail .spotInfo>span>span{display:inline}
+#app :is(#spotRail,.feed15) .spotInfo span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app :is(#spotRail,.feed15) .spotInfo>span{display:block;max-height:68px}
+#app :is(#spotRail,.feed15) .spotInfo>span>span{display:inline}
 #dialog .ctRelated{touch-action:pan-y}
 #app:has(.front){background:radial-gradient(ellipse at 12% 20%,#18304b55,transparent 58%),radial-gradient(ellipse at 95% 35%,#77342e33,transparent 56%)}
 #app #tgStrip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
@@ -3881,22 +3937,22 @@ body #app .art7 .full7{z-index:1}
 #app .inbox8 p,#app .vk7 p{color:#c3bdce;line-height:1.55;margin:0}
 #app .inbox8 .vkEntry8{display:grid;text-align:left;gap:6px;padding:15px;border-radius:17px;background:#272330;color:#fff;overflow-wrap:anywhere;justify-items:start;justify-content:stretch}
 #app .vkEntry8 small,#app #vkError8{color:#ffc19d}
-#app .front #spotRail .spotCard{position:relative;border-radius:26px;border:1px solid #ffffff10;overflow:hidden;background:#1f1b27}
-#app .front #spotRail .spotVideo{height:clamp(200px,55vw,395px)}
-#app .front #spotRail .spotInfo{height:79px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:8px;text-align:left}
-#app .front #spotRail .spotInfo b{border-radius:24px;padding:11px 15px;background:#100e16aa;border:1px solid #ffffff26;color:white;font-size:14px;font-weight:600}
-#app .front #spotRail .spotInfo>span{font-size:clamp(18px,4.8vw,25px);font-weight:750;line-height:1.35;letter-spacing:-.65px}
-#app .front #spotRail .spotInfo small{color:#e0dce5;letter-spacing:-.2px}
-#app .front #spotRail .steps7{padding:0 16px;gap:4px}
-#app .front #spotRail .steps7 button:before{height:3px}
-#app #spotRail .spotCard:not(:has(iframe)) .spotVideo{height:calc(clamp(200px,55vw,395px) + 97px)}
-#app #spotRail .spotCard:not(:has(iframe)) .spotInfo{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#090911dd);height:104px;padding-top:30px}
-#app #spotRail .spotCard:not(:has(iframe)) .steps7{position:absolute;top:6px;left:0;right:0;z-index:2}
-#app #spotRail .spotCard:not(:has(iframe)) .steps7 button:before{background:#ffffff60}
-#app #spotRail .spotCard:not(:has(iframe)) .steps7 [aria-current=true]:before{background:#fff}
-#app #spotRail .spotCard:not(:has(iframe)) .full7{height:calc(100% - 77px);top:8px}
-#app #spotRail .art7 .haze7{filter:blur(18px) brightness(.65)}
-#app #spotRail .native7{object-fit:contain}
+#app .front :is(#spotRail,.feed15) .spotCard{position:relative;border-radius:26px;border:1px solid #ffffff10;overflow:hidden;background:#1f1b27}
+#app .front :is(#spotRail,.feed15) .spotVideo{height:clamp(200px,55vw,395px)}
+#app .front :is(#spotRail,.feed15) .spotInfo{height:79px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:8px;text-align:left}
+#app .front :is(#spotRail,.feed15) .spotInfo b{border-radius:24px;padding:11px 15px;background:#100e16aa;border:1px solid #ffffff26;color:white;font-size:14px;font-weight:600}
+#app .front :is(#spotRail,.feed15) .spotInfo>span{font-size:clamp(18px,4.8vw,25px);font-weight:750;line-height:1.35;letter-spacing:-.65px}
+#app .front :is(#spotRail,.feed15) .spotInfo small{color:#e0dce5;letter-spacing:-.2px}
+#app .front :is(#spotRail,.feed15) .steps7{padding:0 16px;gap:4px}
+#app .front :is(#spotRail,.feed15) .steps7 button:before{height:3px}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .spotVideo{height:calc(clamp(200px,55vw,395px) + 97px)}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .spotInfo{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#090911dd);height:104px;padding-top:30px}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .steps7{position:absolute;top:6px;left:0;right:0;z-index:2}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .steps7 button:before{background:#ffffff60}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .steps7 [aria-current=true]:before{background:#fff}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .full7{height:calc(100% - 77px);top:8px}
+#app :is(#spotRail,.feed15) .art7 .haze7{filter:blur(18px) brightness(.65)}
+#app :is(#spotRail,.feed15) .native7{object-fit:contain}
 #app .front .hub{margin-top:0;gap:10px}
 #app .front .hub:not(:has(textarea)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #app .front .hub:not(:has(textarea)) .zone{padding:13px;gap:4px;display:flex;flex-direction:column;min-width:0;min-height:0;height:clamp(198px,30svh,310px);border-radius:23px}
@@ -3910,26 +3966,26 @@ body #app .art7 .full7{z-index:1}
  #app .front .hub:not(:has(textarea)) .zone{height:clamp(178px,calc(100svh - 554px),262px);padding:11px 9px}
  #app .front .hub:not(:has(textarea)) .zone .primary{font-size:14px}
  #app #tgStrip button{font-size:14px;gap:6px;padding:9px;min-height:48px}
- #app .front #spotRail .spotInfo{padding-inline:13px}
- #app .front #spotRail .spotInfo b{padding:10px 12px;font-size:13px}
+ #app .front :is(#spotRail,.feed15) .spotInfo{padding-inline:13px}
+ #app .front :is(#spotRail,.feed15) .spotInfo b{padding:10px 12px;font-size:13px}
 }
-#app .front #spotRail .steps7{display:flex;width:100%;height:18px;gap:4px;box-sizing:border-box}
-#app .front #spotRail .steps7 button{display:flex;align-items:center;justify-content:stretch;min-height:18px;min-width:0;width:auto;padding:0;border:none}
-#app .front #spotRail .steps7 button:before{display:block;width:100%;flex:1}
+#app .front :is(#spotRail,.feed15) .steps7{display:flex;width:100%;height:18px;gap:4px;box-sizing:border-box}
+#app .front :is(#spotRail,.feed15) .steps7 button{display:flex;align-items:center;justify-content:stretch;min-height:18px;min-width:0;width:auto;padding:0;border:none}
+#app .front :is(#spotRail,.feed15) .steps7 button:before{display:block;width:100%;flex:1}
 #app .front .hub:not(:has(textarea)){width:100%;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
 #app .front .hub:not(:has(textarea)) .zone{width:100%;max-width:none;box-sizing:border-box}
 @media(max-width:365px){#app #tgStrip button{font-size:13px;gap:4px;padding:7px}#app #tgStrip b{padding:4px}#app .front .hub:not(:has(textarea)) .zone h2{font-size:14px}}
-#app .front #spotRail .spotInfo>span{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#app .front #spotRail .spotInfo small{margin-top:3px;line-height:1.25}
-#app .front #spotRail .spotInfo>span span{display:inline}
-#app #spotRail .spotCard:not(:has(iframe)) .spotInfo{background:linear-gradient(transparent,#0b0a12d9 65%,#0b0a12eb);height:124px;padding-top:42px}
-#app #spotRail .spotCard:not(:has(iframe)) .wide7 .full7{mask-image:linear-gradient(#000 84%,transparent 100%);height:calc(100% - 46px);top:0}
+#app .front :is(#spotRail,.feed15) .spotInfo>span{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#app .front :is(#spotRail,.feed15) .spotInfo small{margin-top:3px;line-height:1.25}
+#app .front :is(#spotRail,.feed15) .spotInfo>span span{display:inline}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .spotInfo{background:linear-gradient(transparent,#0b0a12d9 65%,#0b0a12eb);height:124px;padding-top:42px}
+#app :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .wide7 .full7{mask-image:linear-gradient(#000 84%,transparent 100%);height:calc(100% - 46px);top:0}
 #app .front .feature9{position:relative;margin:0 0 10px}
 #app .feature9 .spot{margin:0}
 #app .front .feature9 #tgStrip{display:flex;position:absolute;bottom:15px;right:11px;width:auto;z-index:3;gap:4px;margin:0}
 #app .front .feature9 #tgStrip button.social9{position:relative;background:none;display:grid;place-items:center;min-height:44px;width:44px;height:44px;border:0;padding:0;gap:0;overflow:visible}
 #app .front #tgStrip .social9 b{position:absolute;right:-2px;top:-3px;min-width:20px;line-height:16px;padding:0 4px;border:2px solid #1e1922;background:#ff4e56;color:white;border-radius:20px;font:bold 11px/16px system-ui}
-#app .front .feature9 #spotRail .spotCard .spotInfo{padding-right:110px;text-align:left}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo{padding-right:110px;text-align:left}
 #app .front .feature9:not(:has(.spot)) #tgStrip{position:static;justify-content:end}
 #app .front .feature9:has(.old9) #tgStrip{position:absolute;top:0;bottom:auto;right:0}
 #app .old9 header{height:46px;display:flex;align-items:center;gap:10px;padding:0 100px 0 0;margin:0 0 8px;justify-content:start}
@@ -3964,9 +4020,9 @@ body #app .art7 .full7{z-index:1}
  #app .front .shelfbar{margin-top:10px}
 }
 @media(max-height:740px) and (max-width:800px){
- #app .front .feature9 #spotRail .spotCard:not(:has(iframe)) .spotVideo{height:clamp(200px,38svh,265px)}
- #app .front .feature9 #spotRail .spotCard:has(iframe) .spotVideo{height:200px}
- #app .front .feature9 #spotRail .spotInfo{height:67px}
+ #app .front .feature9 :is(#spotRail,.feed15) .spotCard:not(:has(iframe)) .spotVideo{height:clamp(200px,38svh,265px)}
+ #app .front .feature9 :is(#spotRail,.feed15) .spotCard:has(iframe) .spotVideo{height:200px}
+ #app .front .feature9 :is(#spotRail,.feed15) .spotInfo{height:67px}
  #app .front .hub:not(:has(textarea)) .zone,#app .front .hub .zone:not(:has(textarea)){height:clamp(126px,calc(50svh - 197px),155px)}
  #app .front .hub .zone h2{font-size:16px}
 }
@@ -3977,7 +4033,7 @@ body #app .art7 .full7{z-index:1}
 #app #head #tgStrip svg{width:33px;height:33px}
 #app #head .gear10{border-radius:50%;background:#ffffff0b;border:1px solid #ffffff20;color:#ffbe99}
 #app #head #tgStrip b{position:absolute;right:-2px;top:-3px;min-width:20px;line-height:16px;padding:0 4px;border:2px solid #1e1922;background:#ff4e56;color:white;border-radius:20px;font-size:12px}
-#app #spotRail:focus{outline:none}#app #spotRail:focus-visible{border-radius:26px;box-shadow:0 0 0 2px #ffc59980}
+#app :is(#spotRail,.feed15):focus{outline:none}#app :is(#spotRail,.feed15):focus-visible{border-radius:26px;box-shadow:0 0 0 2px #ffc59980}
 #tools #tgStrip,.top11{display:flex;align-items:center;gap:8px;margin:12px 0}
 #tools #tgStrip strong,.top11 strong{margin-right:auto}
 #tools #tgStrip button.social9{position:relative;background:transparent;border:none;padding:4px;width:46px;height:46px;min-height:44px}
@@ -4023,28 +4079,28 @@ body #app .art7 .full7{z-index:1}
 body{container-type:inline-size}
 #app .front .feature9,#app #tonight11,#app .themeBanner{width:100cqw;margin-inline:calc(50% - 50cqw);border-radius:0;box-sizing:border-box}
 #app #tonight11{grid-auto-columns:100%;gap:0}
-#app .front .feature9 #spotRail .spotCard,#app #tonight11 .hero{border:0;border-radius:0}
-#app .front .feature9 #spotRail .spotCard .spotVideo:has(iframe),#app .front .feature9 #spotRail .spotCard .spotVideo:has(video){height:auto;aspect-ratio:16/9}
-#app #spotRail .spotFrame{pointer-events:none}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard,#app #tonight11 .hero{border:0;border-radius:0}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo:has(iframe),#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo:has(video){height:auto;aspect-ratio:16/9}
+#app :is(#spotRail,.feed15) .spotFrame{pointer-events:none}
 #app #tonight11 .hero{min-height:clamp(310px,42cqw,710px)}
-#app #spotRail .spotInfo,#app #tonight11 .hero,#app .themeBanner{padding-inline:max(16px,calc((100cqw - 1110px)/2))}
+#app :is(#spotRail,.feed15) .spotInfo,#app #tonight11 .hero,#app .themeBanner{padding-inline:max(16px,calc((100cqw - 1110px)/2))}
 .peek11{border-radius:0}
 @media(max-width:850px){body #dialog#dialog{width:100%;max-width:100%;border:0;border-radius:0;max-height:100dvh}}
 @media(prefers-reduced-motion:no-preference){#app #tonight11{scroll-behavior:smooth}}
 
 #tools .quick10{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 #tools .quick10 button{display:flex;align-items:center;justify-content:center;flex:1 0 auto;gap:6px;font-size:14px;color:#ffe1ce;background:#392c31;padding:10px}
-#app .front .feature9 #spotRail .spotCard .spotVideo{height:clamp(210px,35vw,420px)}
-#app .front .feature9 #spotRail .spotCard .spotInfo{position:relative;inset:auto;height:auto;min-height:78px;background:#191720;padding:12px 16px;justify-content:start;gap:13px;width:100%;box-sizing:border-box}
-#app .front .feature9 #spotRail .spotCard .spotInfo span,#app .front .feature9 #spotRail .spotCard .spotInfo small{display:block;max-height:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.32;-webkit-line-clamp:unset}
-#app .front .feature9 #spotRail .spotCard .spotInfo span span{display:inline}
-#app .front .feature9 #spotRail .spotCard .spotInfo small{margin-top:4px;font-size:14px}
-#app .front .feature9 #spotRail .spotCard .spotInfo img{width:51px;flex-shrink:0;border-radius:7px}
-#app .front .feature9 #spotRail .spotCard .art7 .full7{top:0;height:100%;mask-image:none}
-#app .front .feature9 #spotRail .cinema10 .spotInfo{margin-top:-36px;padding-top:36px;background:linear-gradient(transparent,#14121c 36px)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo{height:clamp(210px,35vw,420px)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo{position:relative;inset:auto;height:auto;min-height:78px;background:#191720;padding:12px 16px;justify-content:start;gap:13px;width:100%;box-sizing:border-box}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo span,#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo small{display:block;max-height:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.32;-webkit-line-clamp:unset}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo span span{display:inline}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo small{margin-top:4px;font-size:14px}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo img{width:51px;flex-shrink:0;border-radius:7px}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .art7 .full7{top:0;height:100%;mask-image:none}
+#app .front .feature9 :is(#spotRail,.feed15) .cinema10 .spotInfo{margin-top:-36px;padding-top:36px;background:linear-gradient(transparent,#14121c 36px)}
 @media(max-width:800px){
-#app .front .feature9 #spotRail .spotCard .spotVideo{height:clamp(190px,29svh,310px)}
-#app .front .feature9 #spotRail .spotCard .spotInfo{padding-inline:13px}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo{height:clamp(190px,29svh,310px)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotInfo{padding-inline:13px}
 }
 @media(max-width:360px){#app #head .corner10,#app #head #tgStrip{gap:0}#app #head .brand{max-width:48%}}
 
@@ -4053,11 +4109,11 @@ body #app{width:100%;max-width:none;box-sizing:border-box;padding-inline:0}
 #app #head,#app #screen:not(:has(.front)){padding-inline:clamp(10px,3vw,26px);box-sizing:border-box}
 #app .front .hub,#app .front .shelfbar,#app .front .hub:not(:has(textarea)){margin-inline:0;width:100%;max-width:none;gap:6px}
 #app .front .hub .zone,#app .front .shelfbar button{border-radius:0}
-#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo{height:auto;min-height:0;aspect-ratio:16/9}
-#app .front .feature9 #spotRail .classic10 .spotVideo.spotVideo{aspect-ratio:2/1}
-#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo:has(iframe),#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo:has(video){height:auto}
-#app .front .feature9 #spotRail .spotCard.cinema10 .spotInfo{margin:0;padding:12px clamp(14px,3vw,38px);min-height:70px;background:#17141d}
-#app .front .feature9 #spotRail .spotCard.classic10 .spotInfo{padding:10px clamp(14px,3vw,38px)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo.spotVideo{height:auto;min-height:0;aspect-ratio:16/9}
+#app .front .feature9 :is(#spotRail,.feed15) .classic10 .spotVideo.spotVideo{aspect-ratio:2/1}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo.spotVideo:has(iframe),#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo.spotVideo:has(video){height:auto}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard.cinema10 .spotInfo{margin:0;padding:12px clamp(14px,3vw,38px);min-height:70px;background:#17141d}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard.classic10 .spotInfo{padding:10px clamp(14px,3vw,38px)}
 #app #tonight11 .hero{min-height:clamp(205px,53cqw,430px);padding:16px clamp(16px,4vw,48px)}
 #app #tonight11 .hero.style1{min-height:clamp(235px,61cqw,465px)}
 #app #tonight11 .hero.style1 img{height:83%;object-fit:contain;box-shadow:none}
@@ -4072,7 +4128,7 @@ body #app{width:100%;max-width:none;box-sizing:border-box;padding-inline:0}
 body #dialog .dialog-top .close,body #tools header [data-close],body #preview header [data-close]{display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:#ff565e;font:400 44px/1 Arial;width:50px;height:50px;min-height:50px;padding:0;text-shadow:0 1px 5px #24050ba1}
 @keyframes breathe12{from{scale:1}to{scale:1.047}}
 @media(prefers-reduced-motion:no-preference){
-#app #spotRail .spotVideo:not(:has(.ready)) .wide7 .full7,#app #tonight11 .hero.style0:before,#app #tonight11 .hero>img,#dialog .cinestill .wide7 .full7{animation:breathe12 9s ease-in-out infinite alternate}
+#app :is(#spotRail,.feed15) .spotVideo:not(:has(.ready)) .wide7 .full7,#app #tonight11 .hero.style0:before,#app #tonight11 .hero>img,#dialog .cinestill .wide7 .full7{animation:breathe12 9s ease-in-out infinite alternate}
 }
 #dialog .tags12{display:flex;align-items:start;gap:10px;margin:18px 0}
 .tags12>div{flex:1;display:flex;gap:6px;flex-wrap:wrap}
@@ -4092,32 +4148,33 @@ body #dialog .dialog-top .close,body #tools header [data-close],body #preview he
 #tools #save12{position:sticky;bottom:0;box-shadow:0 10px 0 #1d1b25,0 -10px 18px #1d1b25}
 @media(max-width:365px){#tools .checks11 label{font-size:12px;gap:4px;padding:5px}#tools .checks11{gap:5px}#tools .checks11 input{min-width:16px;width:16px;height:16px}}
 @media(min-width:801px){
-#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo{max-height:min(480px,54svh)}
-#app .front .feature9 #spotRail .classic10 .spotVideo.spotVideo{max-height:min(425px,47svh)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo.spotVideo{max-height:min(480px,54svh)}
+#app .front .feature9 :is(#spotRail,.feed15) .classic10 .spotVideo.spotVideo{max-height:min(425px,47svh)}
 }
+@scope (body.music15) {
 
-#app #spotRail .keys13{position:absolute;right:9px;bottom:10px;display:flex;flex-direction:column;z-index:4;gap:2px}
-#app #spotRail .spotVideo{position:relative}
-#app #spotRail .keys13 button{display:grid;place-items:center;padding:0;width:44px;height:44px;min-height:44px;border:0;background:#11111965;color:white;border-radius:50%;backdrop-filter:blur(9px)}
-#app #spotRail .keys13 .toggle13{background:#fff5ee;color:#21181a}
-#app #spotRail .keys13 button:disabled{opacity:.55}
-#app #spotRail .line13{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff30;pointer-events:none;z-index:3}
-#app #spotRail .line13 i{display:block;height:100%;background:#ffb48c;transform:scaleX(0);transform-origin:left;transition:transform .19s linear}
-#app #spotRail .youtube13 .keys13{bottom:0;position:relative;right:auto;flex-direction:row;justify-content:end;align-items:center;padding:0 12px 9px;gap:6px}
-#app #spotRail .youtube13 .keys13 button:not(.toggle13){background:transparent}
-#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{min-height:0;padding:10px 15px}
+#app :is(#spotRail,.feed15) .keys13{position:absolute;right:9px;bottom:10px;display:flex;flex-direction:column;z-index:4;gap:2px}
+#app :is(#spotRail,.feed15) .spotVideo{position:relative}
+#app :is(#spotRail,.feed15) .keys13 button{display:grid;place-items:center;padding:0;width:44px;height:44px;min-height:44px;border:0;background:#11111965;color:white;border-radius:50%;backdrop-filter:blur(9px)}
+#app :is(#spotRail,.feed15) .keys13 .toggle13{background:#fff5ee;color:#21181a}
+#app :is(#spotRail,.feed15) .keys13 button:disabled{opacity:.55}
+#app :is(#spotRail,.feed15) .line13{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff30;pointer-events:none;z-index:3}
+#app :is(#spotRail,.feed15) .line13 i{display:block;height:100%;background:#ffb48c;transform:scaleX(0);transform-origin:left;transition:transform .19s linear}
+#app :is(#spotRail,.feed15) .youtube13 .keys13{bottom:0;position:relative;right:auto;flex-direction:row;justify-content:end;align-items:center;padding:0 12px 9px;gap:6px}
+#app :is(#spotRail,.feed15) .youtube13 .keys13 button:not(.toggle13){background:transparent}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{min-height:0;padding:10px 15px}
 #app .themeBanner.header13{display:flex;align-items:flex-end;background:linear-gradient(0deg,#121117 0%,#1412196b 78%),linear-gradient(90deg,#18121aaa,transparent),var(--still) center 36%/cover;min-height:clamp(158px,40vw,284px);padding:24px 18px 16px}
 #app .themeBanner.header13 h2{color:#fff;font:800 clamp(28px,6vw,54px)/1.07 Manrope,system-ui;letter-spacing:-.04em;margin:0 0 10px}
 #app .header13 small{color:#d5cfd7;font-size:14px}
 #app .header13 small b{color:#ffc49c;margin-left:4px}
-#app #spotRail .spotCard.youtube13{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
-#app #spotRail .youtube13 .spotVideo{grid-column:1/-1}
-#app #spotRail .youtube13 .keys13{padding:0 6px 0 0;gap:0}
-#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{padding:13px 6px 13px 14px;min-height:82px}
-#app #spotRail .spotCard.youtube13.classic10{display:block}
-#app #spotRail .youtube13.classic10 .keys13{padding-bottom:8px}
-@media(max-width:355px){#app #spotRail .spotCard.youtube13{display:block}#app #spotRail .youtube13 .keys13{padding-bottom:8px}#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{min-height:0}}
-#app #spotRail .spotCard.youtube13,#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{background:#17141d}
+#app :is(#spotRail,.feed15) .spotCard.youtube13{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
+#app :is(#spotRail,.feed15) .youtube13 .spotVideo{grid-column:1/-1}
+#app :is(#spotRail,.feed15) .youtube13 .keys13{padding:0 6px 0 0;gap:0}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{padding:13px 6px 13px 14px;min-height:82px}
+#app :is(#spotRail,.feed15) .spotCard.youtube13.classic10{display:block}
+#app :is(#spotRail,.feed15) .youtube13.classic10 .keys13{padding-bottom:8px}
+@media(max-width:355px){#app :is(#spotRail,.feed15) .spotCard.youtube13{display:block}#app :is(#spotRail,.feed15) .youtube13 .keys13{padding-bottom:8px}#app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{min-height:0}}
+#app :is(#spotRail,.feed15) .spotCard.youtube13,#app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{background:#17141d}
 
 
 #dock14[hidden]{display:none}
@@ -4145,5 +4202,52 @@ body.hasDock14:has(#draft:focus) #dock14,body.hasDock14:has(#q:focus) #dock14{di
 #details.tinted14 .inside,#details.tinted14 .previewTitle{background:transparent}
 @media(max-width:365px){#app #themes button:has(.mosaic14){gap:8px;font-size:16px;padding:9px}#app .quick14 button{padding-inline:13px}}
 @media(max-height:760px) and (max-width:800px){body.hasDock14 #app .front .hub:not(:has(textarea)) .zone{height:clamp(128px,calc(50svh - 212px),162px)}}
+}
+#app #head .corner10{display:flex;align-items:center;gap:4px}
+#app #switch15{background:#242426;color:white;border:0;border-radius:22px;padding:8px;font:600 12px system-ui;min-height:40px}
+body.music15,body.music15 #app{background:#111;color:#fff}
+body.music15 #app #switch15,body.music15 #dock14 button:last-child svg,#app .shuffle15{background:#1ed760;color:#071809}
+body.music15 #dock14{background:linear-gradient(transparent,#090909 25%);padding-top:18px}
+body.music15 #dock14 button[aria-current]{color:white}
+body.music15 #app .mix15{margin:12px 0 22px}
+body.music15 #app .mix15 #themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body.music15 #app .mix15 #themes button{background:#272727;border:0;border-radius:6px;min-height:58px;padding:4px;gap:6px;font:650 clamp(11px,3vw,15px) system-ui;grid-template-columns:42px 1fr}
+body.music15 #app .mix15 #themes button b{display:none}
+body.music15 #app .mix15 #themes button .mosaic14{width:42px;height:42px}
+body.music15 #app .header13{height:auto;min-height:310px;padding:18px;background:#121212}
+body.music15 #app .header13>div{width:100%}
+body.music15 #app .header13 .mosaic14{display:grid;grid-template-columns:1fr 1fr;width:min(48vw,216px);margin:10px auto;box-shadow:0 10px 24px #0007}
+body.music15 #app .header13 img{width:100%;aspect-ratio:1;object-fit:cover}
+#app .shuffle15{margin:8px;border-radius:30px}
+#app #grid.tracks15{display:block}
+#app .row15{display:flex;align-items:center;margin:8px 0}
+#app .row15 button:first-child{width:auto;flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:0;color:white;font:600 16px system-ui}
+#app .row15 img,#sheet15 img{width:48px;height:68px;object-fit:cover;border-radius:4px}
+#app .row15 small,#sheet15 small{display:block;color:#bbb;margin-top:5px;font:14px system-ui}
+#app button.dots15{background:none;border:0;min-width:44px;min-height:44px;color:white;padding:2px}
+#app :is(#spotRail,.feed15) .spotCard{position:relative}
+#app :is(#spotRail,.feed15) .dots15{position:absolute;bottom:0;right:0;background:#111b;border-radius:50%}
+body.music15 #app :is(#spotRail,.feed15) .spotInfo{padding-right:48px}
+html:has(#sheet15[open]){overflow:hidden}
+#sheet15{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:#262626;color:white;border:0;border-radius:24px 24px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box}
+#sheet15::backdrop{background:#000b}
+#sheet15:before{content:'';display:block;width:40px;height:4px;background:#aaa;border-radius:8px;margin:0 auto 18px}
+#sheet15 header,#sheet15 button{display:flex;align-items:center;gap:18px;background:none;border:0;color:white;width:100%;min-height:58px;font:16px system-ui}
+#sheet15 header{padding-bottom:16px;border-bottom:1px solid #ffffff25;margin-bottom:8px}
+@keyframes rise15{from{transform:translateY(100%)}}
+@keyframes zoom15{to{scale:1.055}}
+@media(prefers-reduced-motion:no-preference){#sheet15{animation:rise15 .23s ease-out}body.music15 .stillBtn img{animation:zoom15 14s ease-in-out infinite alternate}}
+
+body.music15 #app .mix15 #themes button:before,body.music15 #app .mix15 #themes button:after{display:none}
+body.music15 #app .front .feature9 .feed15{margin:24px 0}
+body.music15 #app .front .feature9 .spotCard.youtube13 .spotInfo{padding-right:4px}
+body.music15 #app .front .feature9 .spotCard.youtube13 .keys13{padding-bottom:42px}
+body.music15 #app .front .feature9 .spotCard.youtube13 .dots15{bottom:2px;right:6px}
+body.music15 #app .front .feature9 .spotCard.youtube13 .spotVideo{aspect-ratio:16/9}
+body.music15 #app .mix15 #themes button span{overflow-wrap:anywhere;letter-spacing:normal}
+
+body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .keys13{padding:0 6px 46px 0;min-height:96px;align-self:center}
+body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .dots15{bottom:0;right:6px;z-index:5}
+body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{padding-right:4px}
 
 </style></html>
