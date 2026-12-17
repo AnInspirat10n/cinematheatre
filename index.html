@@ -1576,6 +1576,7 @@ function draw(){
 // HIDDEN:  if(view==='catalog')results();
  if(view==='catalog')results();
  pickers($('screen'));observeCovers();
+ dock14();if(view==='catalog'&&filters.theme!=null){const host=document.querySelector('.header13');tint14(host,entries[themes()[filters.theme][1][0]])}
  const rail11=$('tonight11');
  if(rail11){
   let start11=null,moved11=false;
@@ -2069,7 +2070,8 @@ function discoverCT(i){
 }
 function themeTiles(skip=-1){
 // HIDDEN:  return '<div id="themes">'+themes().map(([n,ids],i)=>i===skip?'':'<button class="ctTheme'+i+'" data-a="theme:'+i+'" style="--still:url('+db[[3,7,2][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
- return '<div id="themes">'+themes().slice(0,5).map(([n,ids],i)=>i===skip?'':'<button class="ctTheme'+i+'" data-a="theme:'+i+'" style="--still:url('+db[[3,7,2,9,10][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+// HIDDEN:  return '<div id="themes">'+themes().slice(0,5).map(([n,ids],i)=>i===skip?'':'<button class="ctTheme'+i+'" data-a="theme:'+i+'" style="--still:url('+db[[3,7,2,9,10][i]].bg+')"><span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
+ return '<div id="themes">'+themes().slice(0,5).map(([n,ids],i)=>i===skip?'':'<button class="ctTheme'+i+'" data-a="theme:'+i+'" style="--still:url('+db[[3,7,2,9,10][i]].bg+')">'+mosaic14(ids)+'<span>'+n+'</span><b>'+ids.filter(j=>m(entries[j])).length+'</b></button>').join('')+'</div>'
 }
 function catalog(){
 // HIDDEN:  const all=entries.filter(m), plans=all.filter(x=>m(x).status==='planned'),x=plans[roll%plans.length],f=filters;
@@ -2081,7 +2083,8 @@ function catalog(){
 // HIDDEN:  return '<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
 // HIDDEN:  return (f.theme!=null?themeHeader(f.theme):'<div class="row">'+btn('home',L('← Add','← Добавить'),'push')+showMore()+later()+'</div>'+
 // HIDDEN:  return (f.theme!=null?themeHeader(f.theme):f.shelf?'<h1 class="shelfTitle">'+status()[f.shelf]+'</h1>':'<div class="row ctRoot"><h1 class="push">'+L('My Collection','Моя коллекция')+'</h1>'+showMore()+'</div>'+
- return (f.theme!=null?themeHeader(f.theme):f.shelf?'<h1 class="shelfTitle">'+status()[f.shelf]+'</h1>':'<div class="row ctRoot"><h1 class="push">'+L('My Collection','Моя коллекция')+'</h1>'+'</div>'+
+// HIDDEN:  return (f.theme!=null?themeHeader(f.theme):f.shelf?'<h1 class="shelfTitle">'+status()[f.shelf]+'</h1>':'<div class="row ctRoot"><h1 class="push">'+L('My Collection','Моя коллекция')+'</h1>'+'</div>'+
+ return (f.search14?'<h1 class="shelfTitle">'+L('Search','Поиск')+'</h1>':f.theme!=null?themeHeader(f.theme):f.shelf?'<h1 class="shelfTitle">'+status()[f.shelf]+'</h1>':'<div class="row ctRoot"><h1 class="push">'+L('My Collection','Моя коллекция')+'</h1>'+'</div>'+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · WATCHLIST','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+esc(name(x))+'</h1><p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT · UP NEXT','НА ВЕЧЕР · ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
 // HIDDEN:  (x&&mode!==2?'<section class="hero" style="--bg:url('+r(x).bg+')"><small>'+L('TONIGHT / UP NEXT','НА ВЕЧЕР / ИЗ ПЛАНОВ')+'</small><h1>'+heading(x)+'</h1>'+stars(x)+'<p>'+meta(x)+'</p><div class="row">'+btn('film:'+idx(x),L('Details','Подробнее'),'hot')+(plans.length>1?btn('reroll',L('Reroll','Сменить')):'')+'</div></section>':'')+
@@ -2095,6 +2098,8 @@ function catalog(){
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My Collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('For Mom','Для мамы')}).map(([k,v])=>btn('shelf:'+k,v+' · '+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length,'',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My Collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('For Mom','Для мамы')}).map(([k,v])=>btn('shelf:'+k,v+' / '+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length,'',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row"><h2 class="push">'+L('My Collection','Моя коллекция')+'</h2><span id="total"></span></div><div class="row pills">'+Object.entries({...status(),mom:L('Second Screen','Второй экран')}).map(([k,v])=>btn('shelf:'+k,v+' <b>'+all.filter(a=>k==='mom'?m(a).mom:m(a).status===k).length+'</b>','',k==='mom'?!!f.mom:f.shelf===k)).join('')+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
+// HIDDEN:  '<div class="row resultHead"><h2 class="push">'+viewName(mode)+' <span id="total"></span></h2>'+modes()+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
+ quick14()+
  '<div class="row resultHead"><h2 class="push">'+viewName(mode)+' <span id="total"></span></h2>'+modes()+'</div><div class="row"><input type="search" class="search" id="q" placeholder="'+L('Title, actor or year','Название, актёр или год')+'" value="'+esc(f.q||'')+'">'+btn('filters',L('Filters','Фильтры'),'',!!f.open)+btn('reset',L('Reset','Сбросить'))+'</div>'+
 // HIDDEN:  '<div class="row" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid '+(mode===2?'list':'')+'"></div>';
 // HIDDEN:  '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Recently added','Недавно добавленные'),[['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid '+(mode===2?'list':'')+'"></div>';
@@ -2103,6 +2108,7 @@ function catalog(){
  '<div class="row facets" '+(f.open?'':'hidden')+'>'+sel('type',L('All titles','Все типы'),[['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]])+sel('year',L('All years','Все годы'),[...new Set(all.map(a=>a.year))].sort().reverse().map(y=>[y,String(y)]))+sel('genre',L('All genres','Все жанры'),[...new Set(all.flatMap(a=>a.genres))].map(g=>[g,genre(g)]))+sel('actor',L('All actors','Все актёры'),[...new Map(all.flatMap(a=>a.actors.map((s,i)=>[s,cast(a)[i]])))].sort((a,b)=>a[1].localeCompare(b[1])))+sel('sort',L('Default order','По умолчанию'),[['recent',L('Recently added','Недавно добавленные')],['new',L('Newest','Сначала новые')],['old',L('Oldest','Сначала старые')],['name',L('Title','По названию')]])+'</div><div id="grid" class="grid mode'+mode+' '+(mode===2?'list':'')+'"></div>'+(f.theme!=null?discoverCT(f.theme):'');
 }
 function results(){
+ document.querySelectorAll('.quick14 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a==='quick14:'+(filters.type||''))));
  const f=filters,s=clean(f.q||'');
 // HIDDEN:  const rows=entries.filter(x=>m(x)&&(!s||[...names(x),String(x.year)].some(t=>clean(t).includes(s)))&&(!f.shelf||m(x).status===f.shelf)&&(!f.mom||m(x).mom)&&(!f.year||+f.year===x.year)&&(!f.type||f.type===x.type)&&(!f.actor||x.actors.includes(f.actor))&&(!f.genre||x.genres.includes(f.genre))&&(f.theme==null||themes()[f.theme][1].includes(idx(x))));
  const selected=f.theme==null?null:new Set(themes()[f.theme][1]); const rows=entries.filter(x=>m(x)&&(!s||[...names(x),String(x.year)].some(t=>clean(t).includes(s)))&&(!f.shelf||m(x).status===f.shelf)&&(!f.mom||m(x).mom)&&(!f.year||+f.year===x.year)&&(!f.type||f.type===x.type)&&(!f.actor||x.actors.includes(f.actor))&&(!f.genre||x.genres.includes(f.genre))&&(!selected||selected.has(idx(x))));
@@ -2136,6 +2142,7 @@ function film(i){
 // HIDDEN:  $('details').innerHTML='<div class="cinestill" style="background-image:linear-gradient(transparent 25%,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер'))+ext('https://www.imdb.com/title/'+x.id,'IMDb')+ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск'))+'</div><p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+btn('mom:'+i,L('Downloaded for Mom','Скачал для мамы'),'',!!mark.mom)+'</div><h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div><h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+((mark.history||[]).map(h=>'<small>'+esc(({demo:L('Telegram demo','Демо Telegram'),text:L('Text','Текст'),screen:L('Demo screenshot','Демоскриншот')})[h.origin]||h.origin)+' / '+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join('')||L('Demo collection','Демоколлекция'))+'<footer>'+ext('https://rating.kinopoisk.ru/'+d.kp+'.xml',L('Rating snapshot','Снимок рейтингов'))+' / '+ext('https://www.themoviedb.org/'+d.tm,'TMDB')+(sourceShows[i]?' / '+ext(sourceShows[i],'TVmaze'):'')+'</footer></div>';
 // HIDDEN:  $('details').innerHTML='<div class="cinestill" style="background-image:linear-gradient(transparent 25%,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер'))+ext('https://www.imdb.com/title/'+x.id,'IMDb')+ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск'))+'</div><p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+btn('mom:'+i,L('Second Screen','Второй экран'),'',!!mark.mom)+'</div><h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div><h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+((mark.history||[]).map(h=>'<small>'+esc(({demo:L('Telegram demo','Демо Telegram'),text:L('Text','Текст'),screen:L('Demo screenshot','Демоскриншот')})[h.origin]||h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join('')||L('Demo collection','Демоколлекция'))+'<footer>'+ext('https://rating.kinopoisk.ru/'+d.kp+'.xml',L('Rating snapshot','Снимок рейтингов'))+'　'+ext('https://www.themoviedb.org/'+d.tm,'TMDB')+(x.type==='series'?' '+ext('https://www.imdb.com/title/'+x.id+'/technical/',L('IMDb runtime','Хронометраж IMDb')):'')+'</footer></div>';
  stopCover();$('details').innerHTML=movieCard(x,i);
+ tint14($('details'),x);
 // HIDDEN:  const checks=$('details').querySelector('.checks11');
 
 // HIDDEN:  if(checks)checks.onchange=()=>{markCollections11(x)};
@@ -2176,6 +2183,18 @@ document.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const [a,k,v]=b.dataset.a.split(':'),i=+k;
  switch(a){
+ case 'dock14':return navigate14(k);
+ case 'entry14':
+  tool.close();if(view!=='home')visit('home');
+  if(k==='manual')return inputMode();
+  if(k==='choose')return $('files').click();
+  return pasteText();
+ case 'quick14':{
+  filters.type=k;showN=48;
+  const sel=document.querySelector('select[data-key=type]');
+  if(sel){sel.value=k;if(sel.nextElementSibling?.classList.contains('picker'))sel.nextElementSibling.textContent=sel.selectedOptions[0].text+'  ▾'}
+  results();return
+ }
 // HIDDEN:  case 'en':case 'ru':ru=a==='ru';put('ct-ru',ru);break;
  case 'en':case 'ru':ru=a==='ru';put('ct-ru',ru);if(tool.open){draw();configure();return}break;
 // HIDDEN:  case 'home':return go('home');
@@ -2326,7 +2345,8 @@ document.onclick=async e=>{
  case 'filters':filters.open=!filters.open;break;
 // HIDDEN:  case 'reset':filters={};break;
 // HIDDEN:  case 'reset':filters=filters.theme==null?{}:{theme:filters.theme};break;
- case 'reset':filters=filters.theme==null?(filters.shelf?{shelf:filters.shelf}:{}):{theme:filters.theme};break;
+// HIDDEN:  case 'reset':filters=filters.theme==null?(filters.shelf?{shelf:filters.shelf}:{}):{theme:filters.theme};break;
+ case 'reset':filters=filters.search14?{search14:true}:filters.theme==null?(filters.shelf?{shelf:filters.shelf}:{}):{theme:filters.theme};break;
  }
  draw();
 };
@@ -3018,6 +3038,51 @@ async function ctPost(url,fields,timeout=45000){
    throw Error(issue+' ('+fields.action+'). '+(fields.action==='pairClaim'?L('Generate a new code and retry.','Создай новый QR и повтори.'):L('Check the connection and retry.','Проверь соединение и повтори.')))
   }
  }
+}
+
+function mosaic14(ids){
+ const pool=ids.map(j=>entries[j]).filter(x=>x&&poster(x.id)).sort(mix);
+ if(!pool.length)return '';
+ return '<span class="mosaic14" aria-hidden="true">'+pool.slice(0,4).map(x=>'<img alt="" loading="lazy" src="'+esc(poster(x.id))+'">').join('')+'</span>'
+}
+function quick14(){
+ return '<div class="quick14" role="group" aria-label="'+L('Type','Тип')+'">'+[['',L('All','Все')],['film',L('Films','Фильмы')],['series',L('Series','Сериалы')]].map(([k,t])=>btn('quick14:'+k,t,'',(filters.type||'')===k)).join('')+'</div>'
+}
+function dock14(){
+ let nav=$('dock14');
+ if(!nav){nav=document.createElement('nav');nav.id='dock14';document.body.append(nav)}
+ const visible=['home','catalog','later','family'].includes(view)&&!forceFamily;
+ document.body.classList.toggle('hasDock14',visible);
+ nav.hidden=!visible;
+ if(!visible)return;
+ const active=view==='home'?'home':view==='catalog'&&filters.search14?'search':'library';
+ nav.setAttribute('aria-label',L('Navigation','Навигация'));
+ nav.innerHTML=[
+ ['home',L('Home','Главная'),'M3 10 12 3 21 10V21H15V14H9V21H3Z'],
+ ['search',L('Search','Поиск'),'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'],
+ ['library',L('Collection','Коллекция'),'M4 4v16M9 4v16M14 5l6 15'],
+ ['add',L('Add','Добавить'),'M12 5v14M5 12h14']
+ ].map(([k,t,d])=>'<button type="button" data-a="dock14:'+k+'" '+(active===k?'aria-current="page"':'')+'><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="'+d+'"/></svg>'+t+'</button>').join('')
+}
+function navigate14(k){
+ if(k==='add'){
+  pop(L('Add a title','Добавить'),'<div class="add14">'+[['paste',L('Paste from clipboard','Вставить из буфера')],['manual',L('Enter manually','Ввести вручную')],['choose',L('Choose screenshots','Выбрать скриншоты')]].map(([a,t])=>btn('entry14:'+a,ctIcon(a==='manual'?'paste':a)+t)).join('')+'</div>');
+  return
+ }
+ if(k==='search'){
+  if(view!=='catalog'||!filters.search14)visit('catalog',{filters:{search14:true}});
+  $('q').focus();$('q').select();return
+ }
+ const next=k==='home'?'home':'catalog';
+ if(next===view&&(next==='home'||!Object.keys(filters).length))scrollTo(0,0);else visit(next)
+}
+function tint14(host,x){
+ if(!host||!x)return;
+ const url=poster(x.id)||r(x).bg;
+ if(!url)return;
+ const src='url("'+String(url).replace(/["\\\r\n]/g,'')+'")';
+ host.style.setProperty('--cover14',src);
+ host.classList.add('tinted14')
 }
 
 boot();draw();checkPair();tgRefresh();
@@ -4053,5 +4118,32 @@ body #dialog .dialog-top .close,body #tools header [data-close],body #preview he
 #app #spotRail .youtube13.classic10 .keys13{padding-bottom:8px}
 @media(max-width:355px){#app #spotRail .spotCard.youtube13{display:block}#app #spotRail .youtube13 .keys13{padding-bottom:8px}#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{min-height:0}}
 #app #spotRail .spotCard.youtube13,#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{background:#17141d}
+
+
+#dock14[hidden]{display:none}
+#dock14{position:fixed;inset:auto 0 0;z-index:90;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px max(5px,calc((100vw - 600px)/2)) calc(5px + env(safe-area-inset-bottom));background:#131219f5;backdrop-filter:blur(19px);border-top:1px solid #ffffff13;box-shadow:0 -8px 26px #0b091233}
+#dock14 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:2px;background:none;border:0;color:#b8b4c3;font:600 clamp(10px,2.95vw,12px)/1.2 system-ui}
+#dock14 button[aria-current]{color:#ffb392}
+#dock14 button:last-child svg{background:#ffbb98;color:#21141a;border-radius:9px;padding:2px;box-sizing:content-box}
+body.hasDock14 #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.hasDock14 #warn{bottom:calc(74px + env(safe-area-inset-bottom))}
+body.hasDock14:has(#draft:focus) #dock14,body.hasDock14:has(#q:focus) #dock14{display:none}
+#tools .add14{display:grid;gap:10px}
+#tools .add14 button{display:flex;align-items:center;justify-content:start;padding:14px;gap:12px;background:#ffbc9215;border:1px solid #ffbc9226;color:#ffcfb4;font-weight:650}
+#app .quick14{display:flex;gap:7px;margin:12px 0}
+#app .quick14 button{min-height:42px;padding:9px 16px;border:0;border-radius:22px;background:#ffffff0e;color:#e5e0ed}
+#app .quick14 button[aria-pressed=true]{color:#2e1b14;background:#ffc09c}
+#app #themes button:has(.mosaic14){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;text-align:left;align-items:center;padding:10px 14px}
+#app #themes button .mosaic14{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;width:clamp(60px,18vw,88px);aspect-ratio:1;overflow:hidden;border-radius:9px;box-shadow:0 6px 16px #0005}
+#app #themes .mosaic14 img{position:static;width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;object-position:50% 32%;border-radius:0}
+#app #themes .mosaic14 img:only-child{grid-area:1/1/3/3}
+#app #themes .mosaic14 img:first-child:nth-last-child(2),#app #themes .mosaic14 img:last-child:nth-child(2),#app #themes .mosaic14 img:first-child:nth-last-child(3){grid-row:span 2}
+#app #themes button b{font-size:14px}
+#details.tinted14,#app .header13.tinted14{position:relative;isolation:isolate;overflow:clip}
+#details.tinted14:before,#app .header13.tinted14:before{content:'';position:absolute;inset:-40px -40px auto;pointer-events:none;height:clamp(400px,80vh,800px);background:var(--cover14) center/cover;filter:blur(40px) saturate(1.45);opacity:.32;mask-image:linear-gradient(black 40%,transparent 100%);z-index:-1}
+#app .header13.tinted14:before{height:150%;opacity:.48;mask-image:linear-gradient(110deg,black,transparent 95%)}
+#details.tinted14 .inside,#details.tinted14 .previewTitle{background:transparent}
+@media(max-width:365px){#app #themes button:has(.mosaic14){gap:8px;font-size:16px;padding:9px}#app .quick14 button{padding-inline:13px}}
+@media(max-height:760px) and (max-width:800px){body.hasDock14 #app .front .hub:not(:has(textarea)) .zone{height:clamp(128px,calc(50svh - 212px),162px)}}
 
 </style></html>
