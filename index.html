@@ -1032,7 +1032,8 @@ function dateLine(x){
  const fmt=t=>Number.isFinite(t)&&Number.isFinite(+new Date(t))?new Date(t).toLocaleDateString(ru?'ru-RU':'en-GB',{day:'numeric',month:'short',year:'numeric'}):L('Unknown','Неизвестно');
  return '<small class="familyDate">'+L('Added ','Добавлено ')+fmt(info.added)+(archive?'<br>'+L('Archived ','В архиве с ')+fmt(info.archived):'')+'</small>'
 }
-const secondName=()=>L('Second Screen','Второй экран');
+// HIDDEN: const secondName=()=>L('Second Screen','Второй экран');
+const secondName=()=>'Secret Folder';
 const inQueue=x=>second[x.id]==='queue';
 const inArchive=x=>second[x.id]==='archive';
 const mine=x=>library[x.id];
@@ -1153,8 +1154,10 @@ function targetInfo(x){
 }
 function familyButton(x,i){
 // HIDDEN:  if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore only from Watched.','Второй экран — в архиве. Вернуть можно только из «Просмотренных».')+'</small>';
- if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore from Archive.','Второй экран — в архиве. Вернуть можно только из архива.')+'</small>';
- return inQueue(x)?'<small>'+L('In Second Screen queue','В очереди второго экрана')+'</small>':btn('forher:'+i,'+ '+secondName());
+// HIDDEN:  if(inArchive(x))return '<small class="locked">'+L('Second Screen — archived. Restore from Archive.','Второй экран — в архиве. Вернуть можно только из архива.')+'</small>';
+ if(inArchive(x))return '<small>'+secondName()+' — '+L('Archive','Архив')+'</small>';
+// HIDDEN:  return inQueue(x)?'<small>'+L('In Second Screen queue','В очереди второго экрана')+'</small>':btn('forher:'+i,'+ '+secondName());
+ return inQueue(x)?secondName():btn('forher:'+i,'+ '+secondName());
 }
 function family(){
  const active=entries.filter(inQueue),past=entries.filter(inArchive);
@@ -1173,7 +1176,8 @@ function shelfBlock(){
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My shelves','Мои полки')+'</h2>'+btn('config','<span class="srShelf">'+L('Shelf settings','Настроить полки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>',k==='mom'?'familyLink':'',filters.shelf===k)).join('')+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')
- return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5','Secret Folder <b>'+entries.filter(x=>m(x)&&m(x).collections11?.[5]!==false).length+'</b>','secret11')+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5','Secret Folder <b>'+entries.filter(x=>m(x)&&m(x).collections11?.[5]!==false).length+'</b>','secret11')+'</div>'
+ return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Все фильмы')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
 }
 function configure(){
  const labels={...status(),mom:secondName()};
@@ -1382,6 +1386,29 @@ function inlineRows(x){
  return personal?'<small>'+L('From your library','Из твоей базы')+(personal.my_rating?'　'+L('My rating ','Моя оценка ')+esc(personal.my_rating):'')+'</small>':''
 }
 const genreGroups=()=>[[3,6,4,0],[7,1,5,9],[8,3,2]].map((a,j)=>[...new Set([...a,...entries.flatMap((x,i)=>i>=11&&[ /space|космос|марс|star trek|star wars|планет/i,/mystery|детектив/i,/fantasy|фэнтези/i][j].test([x.title,x.original,...x.genres].join(' '))?[i]:[])])]);
+function tags12(x,i){
+ const d=m(x),state=d.pending?'pending':d.status;
+ const tags=['<span class="'+state+'">'+(state==='pending'?L('Pending','Не разобрано'):status()[state])+'</span>'];
+ if(second[x.id])tags.push('<span class="secret12">'+secondName()+(inArchive(x)?' — '+L('Archive','Архив'):'')+'</span>');
+ membership11(x).slice(0,5).forEach((on,j)=>{if(on)tags.push('<span>'+titles11()[j]+'</span>')});
+ return '<div class="tags12"><div>'+tags.join('')+'</div>'+btn('tags12:'+i,'<b aria-hidden="true">+</b>'+L('Add','Добавить'),'add12')+'</div>'
+}
+function edit12(i){
+ const x=entries[i],d=m(x);if(!d)return;
+ const list={pending:L('Pending','Не разобрано'),...status()};
+ const radios=Object.entries(list).map(([v,t])=>'<label><input type="radio" name="list12" value="'+v+'" '+(v===d.status?'checked':'')+'>'+t+'</label>').join('');
+ const secret=inArchive(x)?'<p>Secret Folder — '+L('Restore from Archive only','Вернуть можно только из архива')+'</p>':inQueue(x)?'<p>Secret Folder — '+L('Active','В очереди')+'</p>':'<label><input type="checkbox" id="secret12">Secret Folder</label>';
+ pop(L('Add to','Добавить в'),'<strong>'+heading(x)+'</strong><fieldset class="checks11 list12"><legend>'+L('My lists','Мои списки')+'</legend>'+radios+secret+'</fieldset>'+checks11(x)+'<button id="save12">'+L('Save','Сохранить')+'</button>');
+ $('save12').onclick=()=>{
+  const selected=tool.querySelector('input[name=list12]:checked');
+  if(!selected)return;
+  d.collections11=[...read11(tool),true];
+  if($('secret12')?.checked&&!second[x.id])keepSecond(x.id,'queue');
+  place(x,selected.value);
+  const y=$('dialog').scrollTop;
+  tool.close();draw();film(i);$('dialog').scrollTop=y
+ };
+}
 function movieCard(x,i){
  const d=r(x),mark=m(x);
 // HIDDEN:  return '<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
@@ -1389,7 +1416,8 @@ function movieCard(x,i){
 // HIDDEN:  return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(d.video?ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер')):'')+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
 // HIDDEN:  return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill" style="background-image:linear-gradient(transparent,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(videoPrefs.enabled&&clipFor(x)?ext('https://www.youtube.com/watch?v='+clipFor(x),'YouTube'):'')+imdbClips(x)+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('List','Список')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
 // HIDDEN:  return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill">'+artFor(x)+'<div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(videoPrefs.enabled&&clipFor(x)?ext('https://www.youtube.com/watch?v='+clipFor(x),'YouTube'):'')+imdbClips(x)+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('List','Список')+'">'+Object.entries({pending:L('Pending','Не разобрано'),...status()}).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
- return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill">'+artFor(x)+'<div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(videoPrefs.enabled&&clipFor(x)?ext('https://www.youtube.com/watch?v='+clipFor(x),'YouTube'):'')+imdbClips(x)+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('List','Список')+'">'+Object.entries({pending:L('Pending','Не разобрано'),...status()}).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+checks11(x)+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
+// HIDDEN:  return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+btn('playClip:'+i,L('▶ Play trailer','▶ Трейлер'),'hot')+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill">'+artFor(x)+'<div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(videoPrefs.enabled&&clipFor(x)?ext('https://www.youtube.com/watch?v='+clipFor(x),'YouTube'):'')+imdbClips(x)+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('List','Список')+'">'+Object.entries({pending:L('Pending','Не разобрано'),...status()}).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+familyButton(x,i)+'</div>'+checks11(x)+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
+ return ((videoPrefs.enabled&&clipFor(x))?'<div id="previewSlot" data-movie="'+i+'" style="background-image:linear-gradient(transparent,#141118b0),url('+d.bg+')">'+play12(i)+'</div><div class="previewTitle"><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div>':'<div class="cinestill">'+artFor(x)+'<div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div>')+'<div class="inside"><div class="out">'+(videoPrefs.enabled&&clipFor(x)?ext('https://www.youtube.com/watch?v='+clipFor(x),'YouTube'):'')+imdbClips(x)+(/^tt\d+$/.test(x.id)?ext('https://www.imdb.com/title/'+x.id,'IMDb'):'')+(d.kp?ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск')):'')+'</div>'+inlineRows(x)+'<p>'+esc(L(plots[i],d.plot))+'</p>'+tags12(x,i)+(x.actors.length?'<h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div>':'')+(mark.history?.length?'<h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+mark.history.map(h=>'<small>'+esc(h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join(''):'')+'<footer>'+(d.tm?ext('https://www.themoviedb.org/'+d.tm,'TMDB'):'')+'</footer></div>'
 }
 document.addEventListener('click',e=>{
  if(e.target instanceof HTMLDialogElement){
@@ -1506,6 +1534,7 @@ const later=()=>btn('later',status().later+' <b>'+count()+'</b>');
 const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
 function draw(){
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre · '+L('My movies','Моё кино');
+ $('dialog').querySelector('.close').setAttribute('aria-label',L('Close','Закрыть'));
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre / '+L('My movies','Моё кино');
  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre — '+L('My movies','Моё кино');
 // HIDDEN:  $('head').innerHTML=btn('home','<i class="brand-mark"></i>CinemaTheatre','brand')+btn('en','EN','lang',!ru)+btn('ru','RU','lang',ru);
@@ -1716,7 +1745,8 @@ document.addEventListener('click',e=>{
    catch(err){tool.querySelector('p').textContent=err.message;$('commit').disabled=false;return}
    finally{busy=false}
   }
-  if(choices11.length===6)queue[j].choices11=choices11;
+// HIDDEN:   if(choices11.length===6)queue[j].choices11=choices11;
+  if(choices11.length===5)queue[j].choices11=[...choices11,true];
   tool.close();confirmed=b;b.click()
  }
 },true);
@@ -1816,7 +1846,8 @@ function batchBar8(){
 function configureBatch8(){
  if(forceFamily||busy)return;
  const d=dest8(),vk=vkLine>=0||view==='vkReview';
- pop(L('Save approved titles to','Куда сохранять фильмы'),'<div id="dest8">'+Object.entries(status()).map(([key,title])=>'<label><input type="radio" name="dest8" value="'+key+'" '+(d.mine&&d.target===key?'checked':'')+'>'+title+'</label>').join('')+'<label><input type="radio" name="dest8" value="only" '+(!d.mine?'checked':'')+'>'+L('Second Screen only','Только второй экран')+'</label><label><input type="checkbox" id="extra8" '+(d.second?'checked':'')+'>'+L('Also add to Second Screen','Также добавить на второй экран')+'</label><p>'+L('Applies to this batch. Existing lists and archived titles stay unchanged.','Только для этой пачки. Личные списки уже добавленных фильмов и архив не изменятся.')+'</p><button id="apply8">'+L('Apply','Применить')+'</button></div>');
+// HIDDEN:  pop(L('Save approved titles to','Куда сохранять фильмы'),'<div id="dest8">'+Object.entries(status()).map(([key,title])=>'<label><input type="radio" name="dest8" value="'+key+'" '+(d.mine&&d.target===key?'checked':'')+'>'+title+'</label>').join('')+'<label><input type="radio" name="dest8" value="only" '+(!d.mine?'checked':'')+'>'+L('Second Screen only','Только второй экран')+'</label><label><input type="checkbox" id="extra8" '+(d.second?'checked':'')+'>'+L('Also add to Second Screen','Также добавить на второй экран')+'</label><p>'+L('Applies to this batch. Existing lists and archived titles stay unchanged.','Только для этой пачки. Личные списки уже добавленных фильмов и архив не изменятся.')+'</p><button id="apply8">'+L('Apply','Применить')+'</button></div>');
+ pop(L('Save approved titles to','Куда сохранять фильмы'),'<div id="dest8">'+Object.entries(status()).map(([key,title])=>'<label><input type="radio" name="dest8" value="'+key+'" '+(d.mine&&d.target===key?'checked':'')+'>'+title+'</label>').join('')+'<label><input type="radio" name="dest8" value="only" '+(!d.mine?'checked':'')+'>'+L('Secret Folder only','Только Secret Folder')+'</label><label><input type="checkbox" id="extra8" '+(d.second?'checked':'')+'>'+L('Also add to Secret Folder','Также добавить в Secret Folder')+'</label><p>'+L('Applies to this batch. Existing lists and archived titles stay unchanged.','Только для этой пачки. Личные списки уже добавленных фильмов и архив не изменятся.')+'</p><button id="apply8">'+L('Apply','Применить')+'</button></div>');
  const box=$('dest8'),selected=()=>box.querySelector(':checked[name=dest8]').value;
  const check=()=>{$('extra8').disabled=selected()==='only';if(selected()==='only')$('extra8').checked=true};
  box.onchange=check;check();
@@ -1955,10 +1986,12 @@ function organize(){
 }
 // HIDDEN: const themes=()=>[[L('Beyond Earth','За пределами Земли'),[3,6,4,0]],[L('Mind games','Игры разума'),[7,1,5,9]],[L('Other worlds','Иные миры'),[8,3,2]]];
 // HIDDEN: const themes=()=>[[L('Beyond Earth','За пределами Земли'),[3,6,4,0]],[L('Mind games','Игры разума'),[7,1,5,9]],[L('Other worlds','Иные миры'),[8,3,2]]].map(([t],i)=>[t,genreGroups()[i]]);
-function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),'Secret Folder']}
+// HIDDEN: function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),'Secret Folder']}
+function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),L('All titles','Все фильмы')]}
 function membership11(x,groups){
  const saved=m(x)?.collections11;
- if(Array.isArray(saved)&&saved.length===6)return saved;
+// HIDDEN:  if(Array.isArray(saved)&&saved.length===6)return saved;
+ if(Array.isArray(saved)&&saved.length===6)return [...saved.slice(0,5),true];
  const i=idx(x),g=x.genres.join(' ');
  return [...(groups||genreGroups()).map(ids=>ids.includes(i)),/horror|thriller|ужас|триллер/i.test(g),/comedy|комеди/i.test(g),true]
 }
@@ -1969,9 +2002,11 @@ function themes(){
 }
 function checks11(x){
  const list=membership11(x);
- return '<fieldset class="checks11"><legend>'+L('Collections','Подборки')+'</legend>'+titles11().map((t,j)=>'<label><input type="checkbox" '+(list[j]?'checked':'')+'>'+t+'</label>').join('')+'</fieldset>'
+// HIDDEN:  return '<fieldset class="checks11"><legend>'+L('Collections','Подборки')+'</legend>'+titles11().map((t,j)=>'<label><input type="checkbox" '+(list[j]?'checked':'')+'>'+t+'</label>').join('')+'</fieldset>'
+ return '<fieldset class="checks11"><legend>'+L('Collections','Подборки')+'</legend>'+titles11().slice(0,5).map((t,j)=>'<label><input type="checkbox" '+(list[j]?'checked':'')+'>'+t+'</label>').join('')+'</fieldset>'
 }
-const read11=el=>Array.from(el.querySelectorAll('.checks11 input'),b=>b.checked);
+// HIDDEN: const read11=el=>Array.from(el.querySelectorAll('.checks11 input'),b=>b.checked);
+const read11=el=>Array.from(el.querySelectorAll('.checks11:not(.list12) input'),b=>b.checked);
 
 // HIDDEN: const stars=x=>'<span class="stars">IMDb '+r(x).scores[1].toFixed(1)+' <i>'+L('KP','КП')+' '+r(x).scores[0].toFixed(1)+'</i></span>';
 const stars=x=>{const [k,v]=r(x).scores;return '<span class="stars">'+(v?'IMDb '+v.toFixed(1):'')+(k?'<i>'+L('KP','КП')+' '+k.toFixed(1)+'</i>':'')+'</span>'};
@@ -2020,7 +2055,8 @@ function themeHeader(i){
  const name=themes()[i][0];
 // HIDDEN: // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+btn('discover',L('Discover ↓','Другие подборки ↓'),'jumpCT')+'</div>'
 // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+btn('discover',L('Discover ↓','Другие подборки ↓'),'jumpCT')+'</div>'
- return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+// HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+ return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
 }
 function discoverCT(i){
  return '<section id="discoverCT"><div class="chapter"><h2>'+L('Discover','Другие подборки')+'</h2></div>'+themeTiles(i)+'</section>'
@@ -2094,9 +2130,12 @@ function film(i){
 // HIDDEN:  $('details').innerHTML='<div class="cinestill" style="background-image:linear-gradient(transparent 25%,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер'))+ext('https://www.imdb.com/title/'+x.id,'IMDb')+ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск'))+'</div><p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+btn('mom:'+i,L('Downloaded for Mom','Скачал для мамы'),'',!!mark.mom)+'</div><h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div><h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+((mark.history||[]).map(h=>'<small>'+esc(({demo:L('Telegram demo','Демо Telegram'),text:L('Text','Текст'),screen:L('Demo screenshot','Демоскриншот')})[h.origin]||h.origin)+' / '+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join('')||L('Demo collection','Демоколлекция'))+'<footer>'+ext('https://rating.kinopoisk.ru/'+d.kp+'.xml',L('Rating snapshot','Снимок рейтингов'))+' / '+ext('https://www.themoviedb.org/'+d.tm,'TMDB')+(sourceShows[i]?' / '+ext(sourceShows[i],'TVmaze'):'')+'</footer></div>';
 // HIDDEN:  $('details').innerHTML='<div class="cinestill" style="background-image:linear-gradient(transparent 25%,#131319),url('+d.bg+')"><div><h2>'+heading(x)+'</h2>'+stars(x)+meta(x)+'</div></div><div class="inside"><div class="out">'+ext('https://www.youtube.com/watch?v='+d.video,L('Trailer','Трейлер'))+ext('https://www.imdb.com/title/'+x.id,'IMDb')+ext('https://www.kinopoisk.ru/'+x.type+'/'+d.kp+'/',L('Kinopoisk','Кинопоиск'))+'</div><p>'+esc(L(plots[i],d.plot))+'</p><div class="out"><select data-status="'+i+'" aria-label="'+L('Shelf','Полка')+'">'+Object.entries(status()).map(([k,t])=>opt(k,mark.status,t)).join('')+'</select>'+btn('mom:'+i,L('Second Screen','Второй экран'),'',!!mark.mom)+'</div><h3>'+L('Cast','В ролях')+'</h3><div class="people">'+cast(x).map((a,j)=>ext('https://www.themoviedb.org'+d.people[j][1],'<img alt="" src="'+d.people[j][0]+'">'+esc(a))).join('')+'</div><h3>'+L('Saved from','Откуда в коллекции')+'</h3>'+((mark.history||[]).map(h=>'<small>'+esc(({demo:L('Telegram demo','Демо Telegram'),text:L('Text','Текст'),screen:L('Demo screenshot','Демоскриншот')})[h.origin]||h.origin)+'　'+new Date(h.at).toLocaleDateString(ru?'ru':'en')+'</small><blockquote>'+esc(h.context)+'</blockquote>').join('')||L('Demo collection','Демоколлекция'))+'<footer>'+ext('https://rating.kinopoisk.ru/'+d.kp+'.xml',L('Rating snapshot','Снимок рейтингов'))+'　'+ext('https://www.themoviedb.org/'+d.tm,'TMDB')+(x.type==='series'?' '+ext('https://www.imdb.com/title/'+x.id+'/technical/',L('IMDb runtime','Хронометраж IMDb')):'')+'</footer></div>';
  stopCover();$('details').innerHTML=movieCard(x,i);
- const checks=$('details').querySelector('.checks11');
- if(checks)checks.onchange=()=>{markCollections11(x)};
- function markCollections11(movie){m(movie).collections11=read11($('details'));save();if(view==='catalog')draw()}
+// HIDDEN:  const checks=$('details').querySelector('.checks11');
+
+// HIDDEN:  if(checks)checks.onchange=()=>{markCollections11(x)};
+
+// HIDDEN:  function markCollections11(movie){m(movie).collections11=read11($('details'));save();if(view==='catalog')draw()}
+
  const related=entries.filter(y=>m(y)&&y.id!==x.id&&y.genres.some(g=>x.genres.includes(g))).sort(mix).slice(0,3);
  if(related.length)$('details').insertAdjacentHTML('beforeend','<section class="ctRelated"><h3>'+L('More like this','Похожие')+'</h3>'+related.map(y=>btn('film:'+idx(y),'<img loading="lazy" alt="" src="'+poster(y.id)+'">'+esc(name(y)))).join('')+'</section>');
  $('dialog').scrollTop=0;
@@ -2136,6 +2175,7 @@ document.onclick=async e=>{
 // HIDDEN:  case 'home':return go('home');
  case 'cancelFamily':forceFamily=false;break;
  case 'config':configure();return;
+ case 'tags12':return edit12(i);
  case 'batch8':return configureBatch8();
 // HIDDEN:  case 'vkInbox':if(busy)return;batch8=null;vkLine=-1;return view==='home'?visit('vkInbox8'):go('vkInbox8');
  case 'vkInbox':tool.close();if(busy)return;batch8=null;vkLine=-1;return view==='home'?visit('vkInbox8'):go('vkInbox8');
@@ -2255,7 +2295,12 @@ document.onclick=async e=>{
 
 // HIDDEN:  case 'mode':mode=i;break;
 // HIDDEN:  case 'mode':mode=i;if(mode!==3)filters.theme=null;break;
- case 'layout':layout=i;put('ct-layout',i);break;
+// HIDDEN:  case 'layout':layout=i;put('ct-layout',i);break;
+ case 'layout':{
+ const rail=$('tonight11'),pos=rail?Math.round(rail.scrollLeft/rail.clientWidth):0;
+ layout=i;put('ct-layout',i);draw();
+ $('tonight11')?.scrollTo({left:pos*$('tonight11').clientWidth,behavior:'instant'});return
+ }
  case 'mode':mode=i;break;
  case 'reroll':roll++;break;
 // HIDDEN:  case 'theme':filters.theme=filters.theme===i?null:i;break;
@@ -2848,6 +2893,9 @@ function clipFor(x){
  return raw.match(/^(?:https:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/)))?([A-Za-z0-9_-]{11})(?:[?&].*)?$/)?.[1]
 }
 $('dialog').addEventListener('close',()=>{if(view==='home')observeCovers()});
+function play12(i){
+ return btn('playClip:'+i,'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M12 7Q12 4 15 6L35 18Q38 20 35 22L15 34Q12 36 12 33Z"/></svg>','play12').replace('<button','<button aria-label="'+L('Play trailer','Смотреть трейлер')+'"')
+}
 function videoSettings(){
  stopCover();
 // HIDDEN: tool.addEventListener('close',observeCovers,{once:true});
@@ -2856,7 +2904,8 @@ function videoSettings(){
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Spotlight plays one trailer at a time. Tap the poster below it for details. IMDb opens separately.','На главной трейлеры идут по очереди. Нажми на постер под видео, чтобы открыть карточку. IMDb открывается отдельно.')+'</small></div>');
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Home plays short muted previews. Open Details for the full trailer.','На главной короткие превью без звука. Полный трейлер доступен в карточке.')+'</small></div>');
 // HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Stories','Истории')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
- pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Classic','Классика')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
+// HIDDEN:  pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Classic','Классика')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('The banner starts muted. In Stories tap a preview to open the full-screen player. Tap a title for details.','Баннер запускается без звука. В «Историях» нажми ▶ для полноэкранного просмотра. Название открывает карточку.')+'</small></div>');
+ pop(L('Video previews','Видеопревью'),'<div class="ctOptions"><strong>'+L('Home layout','Вид главной')+'</strong><div id="format9"><button data-format="banner">'+L('Banner','Баннер')+'</button><button data-format="stories">'+L('Classic','Классика')+'</button></div><label>'+L('Show video previews','Показывать видео')+'<input type="checkbox" id="ctVideos"></label><label>'+L('Autoplay muted','Автозапуск без звука')+'<input type="checkbox" id="ctAuto"></label><small>'+L('Autoplay only runs on the home screen. Tap a banner for details.','Автозапуск работает только на главной. Нажми на баннер, чтобы открыть карточку.')+'</small></div>');
  const updateFormat9=()=>$('format9').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((videoPrefs.format||'banner')===b.dataset.format)));
  updateFormat9();
  $('format9').onclick=e=>{const b=e.target.closest('[data-format]');if(!b)return;videoPrefs.format=b.dataset.format;put('ct-preview-settings',videoPrefs);updateFormat9();if(view==='home')draw()};
@@ -2879,7 +2928,8 @@ function fillFrame(frame,x,auto){
  // HIDDEN: slot.replaceChildren(frame)
 }
 $('dialog').addEventListener('close',()=>{$('previewSlot')?.replaceChildren()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('previewSlot')?.querySelector('iframe'))$('previewSlot').innerHTML=btn('playClip:'+$('previewSlot').dataset.movie,L('▶ Play trailer','▶ Трейлер'),'hot')});
+// HIDDEN: document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('previewSlot')?.querySelector('iframe'))$('previewSlot').innerHTML=btn('playClip:'+$('previewSlot').dataset.movie,L('▶ Play trailer','▶ Трейлер'),'hot')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('previewSlot')?.querySelector('iframe'))$('previewSlot').innerHTML=play12($('previewSlot').dataset.movie)});
 function syncPanel(){
  const c=load('ct.settings',{})||{};
  if(!c.url||!c.token)return sheetSetup();
@@ -3865,5 +3915,53 @@ body{container-type:inline-size}
 #app .front .feature9 #spotRail .spotCard .spotInfo{padding-inline:13px}
 }
 @media(max-width:360px){#app #head .corner10,#app #head #tgStrip{gap:0}#app #head .brand{max-width:48%}}
+
+/* Edge-to-edge surfaces. Reserve the frame before loading media. */
+body #app{width:100%;max-width:none;box-sizing:border-box;padding-inline:0}
+#app #head,#app #screen:not(:has(.front)){padding-inline:clamp(10px,3vw,26px);box-sizing:border-box}
+#app .front .hub,#app .front .shelfbar,#app .front .hub:not(:has(textarea)){margin-inline:0;width:100%;max-width:none;gap:6px}
+#app .front .hub .zone,#app .front .shelfbar button{border-radius:0}
+#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo{height:auto;min-height:0;aspect-ratio:16/9}
+#app .front .feature9 #spotRail .classic10 .spotVideo.spotVideo{aspect-ratio:2/1}
+#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo:has(iframe),#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo:has(video){height:auto}
+#app .front .feature9 #spotRail .spotCard.cinema10 .spotInfo{margin:0;padding:12px clamp(14px,3vw,38px);min-height:70px;background:#17141d}
+#app .front .feature9 #spotRail .spotCard.classic10 .spotInfo{padding:10px clamp(14px,3vw,38px)}
+#app #tonight11 .hero{min-height:clamp(205px,53cqw,430px);padding:16px clamp(16px,4vw,48px)}
+#app #tonight11 .hero.style1{min-height:clamp(235px,61cqw,465px)}
+#app #tonight11 .hero.style1 img{height:83%;object-fit:contain;box-shadow:none}
+#app #tonight11 .hero h1{font-size:clamp(22px,4.5vw,46px)}
+#app #tonight11 .hero p{margin:6px 0}
+#app #tonight11 .hero.style0:not(.portraitHero7){background:#100e16}
+#app #tonight11 .hero.style0:not(.portraitHero7):before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0d0911ee,transparent 70%),var(--bg) center/cover;z-index:-1}
+#app .themeBanner{min-height:clamp(115px,31cqw,230px)}
+#dialog #previewSlot{min-height:0;aspect-ratio:16/9}
+#dialog .cinestill:has(.art7) .art7{height:auto;aspect-ratio:16/9}
+#dialog #previewSlot .play12{display:grid;place-items:center;width:66px;height:66px;padding:0;color:white;background:transparent;border:0;filter:drop-shadow(0 2px 6px #000b)}
+body #dialog .dialog-top .close,body #tools header [data-close],body #preview header [data-close]{display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:#ff565e;font:400 44px/1 Arial;width:50px;height:50px;min-height:50px;padding:0;text-shadow:0 1px 5px #24050ba1}
+@keyframes breathe12{from{scale:1}to{scale:1.047}}
+@media(prefers-reduced-motion:no-preference){
+#app #spotRail .spotVideo:not(:has(.ready)) .wide7 .full7,#app #tonight11 .hero.style0:before,#app #tonight11 .hero>img,#dialog .cinestill .wide7 .full7{animation:breathe12 9s ease-in-out infinite alternate}
+}
+#dialog .tags12{display:flex;align-items:start;gap:10px;margin:18px 0}
+.tags12>div{flex:1;display:flex;gap:6px;flex-wrap:wrap}
+.tags12 span{background:#ffffff0d;color:#ded6ef;border-radius:20px;padding:8px 11px;font-size:13px;font-weight:600}
+.tags12 span:first-child{background:#263853;color:#c5dfff}
+.tags12 .pending{background:#452c43!important;color:#ffd2eb!important}
+.tags12 .secret12{color:#ffd69e;background:#423126}
+#dialog .tags12 button.add12,#tools #save12{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:linear-gradient(110deg,#ffbd91,#ff9e94);color:#27141d;font-weight:750;border:none;border-radius:16px;padding:8px 14px}
+#dialog .add12 b{font:400 22px/1 system-ui}
+#tools #save12{width:100%;margin-top:16px}
+#tools .list12 p{font-size:13px}
+#tools .checks11 label{cursor:pointer}
+#app #screen:has(.front){padding:0}
+#app #screen #themes,#app #screen #pendingList,#app #screen .pills,#app #screen .folders11,#app #screen #grid{width:100cqw;margin-inline:calc(50% - 50cqw);box-sizing:border-box}
+#app #themes button,#app .folders11 button,#app #pendingList .decide11{border-radius:8px}
+#tools:has(#save12){padding-bottom:10px}
+#tools #save12{position:sticky;bottom:0;box-shadow:0 10px 0 #1d1b25,0 -10px 18px #1d1b25}
+@media(max-width:365px){#tools .checks11 label{font-size:12px;gap:4px;padding:5px}#tools .checks11{gap:5px}#tools .checks11 input{min-width:16px;width:16px;height:16px}}
+@media(min-width:801px){
+#app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo{max-height:min(480px,54svh)}
+#app .front .feature9 #spotRail .classic10 .spotVideo.spotVideo{max-height:min(425px,47svh)}
+}
 
 </style></html>
