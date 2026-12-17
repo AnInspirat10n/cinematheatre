@@ -1177,7 +1177,8 @@ function shelfBlock(){
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5','Secret Folder <b>'+entries.filter(x=>m(x)&&m(x).collections11?.[5]!==false).length+'</b>','secret11')+'</div>'
- return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Все фильмы')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Все фильмы')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
+ return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Вся коллекция')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
 }
 function configure(){
  const labels={...status(),mom:secondName()};
@@ -1406,7 +1407,9 @@ function edit12(i){
   if($('secret12')?.checked&&!second[x.id])keepSecond(x.id,'queue');
   place(x,selected.value);
   const y=$('dialog').scrollTop;
-  tool.close();draw();film(i);$('dialog').scrollTop=y
+// HIDDEN:   tool.close();draw();film(i);$('dialog').scrollTop=y
+  const detailOpen=$('dialog').open;
+  tool.close();draw();if(detailOpen){film(i);$('dialog').scrollTop=y}
  };
 }
 function movieCard(x,i){
@@ -1987,7 +1990,8 @@ function organize(){
 // HIDDEN: const themes=()=>[[L('Beyond Earth','За пределами Земли'),[3,6,4,0]],[L('Mind games','Игры разума'),[7,1,5,9]],[L('Other worlds','Иные миры'),[8,3,2]]];
 // HIDDEN: const themes=()=>[[L('Beyond Earth','За пределами Земли'),[3,6,4,0]],[L('Mind games','Игры разума'),[7,1,5,9]],[L('Other worlds','Иные миры'),[8,3,2]]].map(([t],i)=>[t,genreGroups()[i]]);
 // HIDDEN: function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),'Secret Folder']}
-function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),L('All titles','Все фильмы')]}
+// HIDDEN: function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),L('All titles','Все фильмы')]}
+function titles11(){return [L('Beyond Earth','За пределами Земли'),L('Mind games','Игры разума'),L('Other worlds','Иные миры'),L('After Midnight','После полуночи'),L('Easy Evening','Лёгкий вечер'),L('All titles','Вся коллекция')]}
 function membership11(x,groups){
  const saved=m(x)?.collections11;
 // HIDDEN:  if(Array.isArray(saved)&&saved.length===6)return saved;
@@ -2056,7 +2060,9 @@ function themeHeader(i){
 // HIDDEN: // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+btn('discover',L('Discover ↓','Другие подборки ↓'),'jumpCT')+'</div>'
 // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+btn('discover',L('Discover ↓','Другие подборки ↓'),'jumpCT')+'</div>'
 // HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
- return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+// HIDDEN:  return '<div class="themeBanner" style="--still:url('+db[[3,7,2,9,10,1][i]].bg+')"><h2>'+esc(name)+'</h2>'+'</div>'
+ const ids=themes()[i][1],still=db[[3,7,2,9,10,1][i]].bg;
+ return '<div class="themeBanner header13" style="--still:url('+still+')"><div><h2>'+esc(name)+'</h2><small>'+L('Titles','В подборке')+' <b>'+ids.length+'</b></small></div></div>'
 }
 function discoverCT(i){
  return '<section id="discoverCT"><div class="chapter"><h2>'+L('Discover','Другие подборки')+'</h2></div>'+themeTiles(i)+'</section>'
@@ -2699,11 +2705,47 @@ function spotlight(){
  const items=(videoPrefs.enabled&&videoPrefs.auto&&lead.length>1?lead:[...new Set([...lead,...pool.filter(wideFor),...pool])]).slice(0,10);
  return '<section class="spot"><div id="spotRail" tabindex="0" aria-label="'+L('Spotlight. Swipe to browse','В фокусе. Листай свайпом')+'" data-items="'+items.map(idx).join(',')+'"></div></section>'
 }
+let paused13=null;
 function watchRail(el){
  const pool=el.dataset.items.split(',').map(i=>entries[+i]);
  let pos=Math.max(0,pool.findIndex(x=>x.id===focusId)),timer,active=false,player;
- function clear(){clearTimeout(timer);player?.destroy?.();player=null;stopCover()}
- function step(n){pos=(pos+n+pool.length)%pool.length;render()}
+// HIDDEN:  function clear(){clearTimeout(timer);player?.destroy?.();player=null;stopCover()}
+ let clock13,running=false,silent=true;
+ const paths={add:'M12 7v10M7 12h10M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',mute:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',sound:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 6q6 6 0 12',play:'M8 5L19 12 8 19Z',pause:'M7 6h3v12H7ZM14 6h3v12h-3Z'};
+ function icon13(sel,k,label){
+  const b=el.querySelector(sel);if(!b||b.title===label)return;
+  b.title=label;b.setAttribute('aria-label',label);
+  b.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="'+paths[k]+'" fill="'+(k==='play'||k==='pause'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ }
+ function paint13(on){
+  running=on;
+  icon13('.toggle13',on?'pause':'play',on?L('Pause','Пауза'):L('Play preview','Запустить превью'));
+  icon13('.audio13',silent?'mute':'sound',silent?L('Unmute','Включить звук'):L('Mute','Выключить звук'));
+  const a=el.querySelector('.audio13');if(a)a.disabled=!playingCT||(!player?.unMute&&playingCT.tagName!=='VIDEO')
+ }
+ function progress13(p){const bar=el.querySelector('.line13 i');if(bar)bar.style.transform='scaleX('+Math.min(1,Math.max(0,p||0))+')'}
+ function clear(){clearTimeout(timer);clearInterval(clock13);player?.destroy?.();player=null;stopCover();silent=true;paint13(false);progress13(0)}
+ function bind13(i){
+  icon13('.plus13','add',L('Add to lists','Добавить в списки'));
+  el.querySelector('.plus13').onclick=()=>edit12(i);
+  paint13(false);
+  const a=el.querySelector('.audio13'),t=el.querySelector('.toggle13');if(!t)return;
+  a.onclick=()=>{if(!playingCT)return;silent=!silent;
+   if(playingCT.tagName==='VIDEO')playingCT.muted=silent;
+   else if(player?.unMute)silent?player.mute():player.unMute();
+   paint13(running)
+  };
+  t.onclick=()=>{
+   paused13=running?pool[pos].id:null;
+   if(!playingCT){start(true);return}
+   if(playingCT.tagName==='VIDEO'){if(running)playingCT.pause();else playingCT.play().catch(clear)}
+   else if(player?.pauseVideo){if(running)player.pauseVideo();else player.playVideo()}
+   else{paused13=pool[pos].id;clear()}
+  }
+ }
+
+// HIDDEN:  function step(n){pos=(pos+n+pool.length)%pool.length;render()}
+ function step(n){observerCT?.disconnect();pos=(pos+n+pool.length)%pool.length;active=false;paused13=null;render();observerCT?.observe(el.querySelector('.spotVideo'))}
  el.peek11=n=>pool.length>1?pool[(pos+n+pool.length)%pool.length]:null;
  function render(){
   clear();
@@ -2714,18 +2756,31 @@ function watchRail(el){
   const classic=videoPrefs.format==='stories';
   const thumb=classic&&poster(x.id)?'<img alt="" src="'+esc(poster(x.id))+'">':'';
   el.innerHTML='<article class="spotCard '+(classic?'classic10':'cinema10')+'"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div>'+btn('film:'+i,thumb+'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
+  const video=videoPrefs.enabled&&(loopFor(x)||clipFor(x));
+  const card=el.querySelector('.spotCard');
+  card.classList.toggle('youtube13',!!video&&!loopFor(x));
+  card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" class="plus13"></button>'+(video?'<button type="button" class="audio13"></button><button type="button" class="toggle13"></button>':'')+'</div>');
+  if(video)el.querySelector('.spotVideo').insertAdjacentHTML('beforeend','<div class="line13"><i></i></div>');
+  if(!card.classList.contains('youtube13'))el.querySelector('.spotVideo').append(card.querySelector('.keys13'));
+  bind13(i);
   const img=el.querySelector('.spotInfo img');if(img)img.onerror=()=>img.hidden=true;
   el.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=+b.dataset.pos;render()});
   el.querySelector('.stillBtn').setAttribute('aria-label',name(x));
   if(active)start()
  }
- function start(){
-  if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||!videoPrefs.auto||document.querySelector('dialog[open]'))return;
+// HIDDEN:  function start(){
+ function start(manual=false){
+// HIDDEN:   if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||!videoPrefs.auto||document.querySelector('dialog[open]'))return;
+  if(!el.isConnected||playingCT||document.hidden||!navigator.onLine||!videoPrefs.enabled||(!manual&&(!videoPrefs.auto||paused13===pool[pos].id))||document.querySelector('dialog[open]'))return;
   const x=pool[pos],slot=el.querySelector('.spotVideo'),loop=loopFor(x);
   if(loop){
 // HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
 // HIDDEN:    const v=playingCT=document.createElement('video');v.src=loop;v.loop=false;v.onended=()=>{if(playingCT===v)step(1)};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)step(1)};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
    const v=playingCT=document.createElement('video');v.src=loop;v.loop=true;v.onended=()=>{if(playingCT===v)v.currentTime=0};v.ontimeupdate=()=>{if(playingCT===v&&v.currentTime>=15)v.currentTime=0};v.muted=true;v.playsInline=true;v.className='spotFrame ready native7';slot.append(v);
+   v.onplay=()=>paint13(true);
+   v.onpause=()=>paint13(false);
+   v.onerror=()=>{if(v===playingCT)clear()};
+   v.ontimeupdate=()=>{if(playingCT!==v)return;if(v.currentTime>=15)v.currentTime=0;progress13(v.currentTime/Math.min(v.duration||15,15))};
    v.play().catch(()=>{if(playingCT===v)clear()});return
   }
   if(!clipFor(x))return;
@@ -2741,15 +2796,27 @@ function watchRail(el){
    player=new YT.Player(frame,{events:{
     onReady:e=>{if(playingCT===frame){e.target.mute();e.target.playVideo()}},
 // HIDDEN:     onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)step(1)},
-    onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)clear()},
+// HIDDEN:     onStateChange:e=>{if(frame!==playingCT)return;if(e.data===1){clearTimeout(timer);frame.classList.add('ready')}if(e.data===0)clear()},
+    onStateChange:e=>{if(frame!==playingCT)return;
+     if(e.data===1){clearTimeout(timer);frame.classList.add('ready');paint13(true);clearInterval(clock13);clock13=setInterval(()=>{if(frame===playingCT)progress13((player.getCurrentTime()-3)/15);else clearInterval(clock13)},180)}
+     if(e.data===2)paint13(false);
+     if(e.data===0){clear();progress13(1)}
+    },
     onAutoplayBlocked:fail,onError:fail
    }})
   }).catch(fail)
  }
  if(!el.dataset.swipe){swipe7(el,n=>el.step7(n));el.dataset.swipe='1'}
  el.step7=step;railCleanup=clear;render();
- observerCT=new IntersectionObserver(changes=>{if(!el.isConnected)return;active=changes[0].intersectionRatio>=.55;if(active)start();else clear()},{threshold:[0,.55]});
- observerCT.observe(el)
+// HIDDEN:  observerCT=new IntersectionObserver(changes=>{if(!el.isConnected)return;active=changes[0].intersectionRatio>=.55;if(active)start();else clear()},{threshold:[0,.55]});
+ observerCT=new IntersectionObserver(changes=>{if(!el.isConnected||observerCT!==watch13)return;
+ const ratio=changes[changes.length-1].intersectionRatio;
+ if(ratio>=.65&&!active){active=true;start()}
+ else if(ratio<.5&&active){active=false;clear()}
+ },{threshold:[0,.5,.65]});
+ const watch13=observerCT;
+// HIDDEN:  observerCT.observe(el)
+ observerCT.observe(el.querySelector('.spotVideo'))
 }
 
 let observerCT,playingCT;
@@ -3963,5 +4030,28 @@ body #dialog .dialog-top .close,body #tools header [data-close],body #preview he
 #app .front .feature9 #spotRail .spotCard .spotVideo.spotVideo{max-height:min(480px,54svh)}
 #app .front .feature9 #spotRail .classic10 .spotVideo.spotVideo{max-height:min(425px,47svh)}
 }
+
+#app #spotRail .keys13{position:absolute;right:9px;bottom:10px;display:flex;flex-direction:column;z-index:4;gap:2px}
+#app #spotRail .spotVideo{position:relative}
+#app #spotRail .keys13 button{display:grid;place-items:center;padding:0;width:44px;height:44px;min-height:44px;border:0;background:#11111965;color:white;border-radius:50%;backdrop-filter:blur(9px)}
+#app #spotRail .keys13 .toggle13{background:#fff5ee;color:#21181a}
+#app #spotRail .keys13 button:disabled{opacity:.55}
+#app #spotRail .line13{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff30;pointer-events:none;z-index:3}
+#app #spotRail .line13 i{display:block;height:100%;background:#ffb48c;transform:scaleX(0);transform-origin:left;transition:transform .19s linear}
+#app #spotRail .youtube13 .keys13{bottom:0;position:relative;right:auto;flex-direction:row;justify-content:end;align-items:center;padding:0 12px 9px;gap:6px}
+#app #spotRail .youtube13 .keys13 button:not(.toggle13){background:transparent}
+#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{min-height:0;padding:10px 15px}
+#app .themeBanner.header13{display:flex;align-items:flex-end;background:linear-gradient(0deg,#121117 0%,#1412196b 78%),linear-gradient(90deg,#18121aaa,transparent),var(--still) center 36%/cover;min-height:clamp(158px,40vw,284px);padding:24px 18px 16px}
+#app .themeBanner.header13 h2{color:#fff;font:800 clamp(28px,6vw,54px)/1.07 Manrope,system-ui;letter-spacing:-.04em;margin:0 0 10px}
+#app .header13 small{color:#d5cfd7;font-size:14px}
+#app .header13 small b{color:#ffc49c;margin-left:4px}
+#app #spotRail .spotCard.youtube13{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
+#app #spotRail .youtube13 .spotVideo{grid-column:1/-1}
+#app #spotRail .youtube13 .keys13{padding:0 6px 0 0;gap:0}
+#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{padding:13px 6px 13px 14px;min-height:82px}
+#app #spotRail .spotCard.youtube13.classic10{display:block}
+#app #spotRail .youtube13.classic10 .keys13{padding-bottom:8px}
+@media(max-width:355px){#app #spotRail .spotCard.youtube13{display:block}#app #spotRail .youtube13 .keys13{padding-bottom:8px}#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{min-height:0}}
+#app #spotRail .spotCard.youtube13,#app .front .feature9 #spotRail .spotCard.youtube13 .spotInfo{background:#17141d}
 
 </style></html>
