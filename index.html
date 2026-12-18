@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><link rel="icon" href="./ct-ticket.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ct-ticket-180.png"><link rel="manifest" href="./manifest.webmanifest"><script defer src="./jsQR.js"></script><script src="./qr.js"></script><script src="./capture.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- HIDDEN: viewport <meta name="viewport" content="width=device-width,initial-scale=1"> -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101015">
 <title>CinemaTheatre — интерактивный макет</title>
 <style>
@@ -1123,7 +1124,8 @@ function boot(){
  Object.values(extraRows).forEach(x=>ingest(x));
  for(const x of entries){
   const d=m(x);if(!d)continue;
-  if(d.pending||!Object.hasOwn(status(),d.status)){d.pending=true;d.status='pending';d.old=d.old||'later'}
+// HIDDEN:   if(d.pending||!Object.hasOwn(status(),d.status)){d.pending=true;d.status='pending';d.old=d.old||'later'}
+if(!Object.hasOwn(status(),d.status)){d.pending=true;d.status='pending';d.old=d.old||'later'}
   else d.pending=false
  }
  storeV2();
@@ -1178,7 +1180,8 @@ function shelfBlock(){
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5','Secret Folder <b>'+entries.filter(x=>m(x)&&m(x).collections11?.[5]!==false).length+'</b>','secret11')+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Все фильмы')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
- return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Вся коллекция')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+btn('config','<span class="srShelf">'+L('Settings','Настройки')+'</span>','gear')+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('pending',L('Pending','Не разобрано')+' <b>'+entries.filter(x=>m(x)?.pending).length+'</b>','pending7')+btn('theme:5',L('All titles','Вся коллекция')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
+ return '<div class="row"><h2 class="push">'+L('My lists','Мои списки')+'</h2>'+'</div><div class="row pills">'+prefs.order.filter(k=>!prefs.hidden.includes(k)).map(k=>btn(k==='mom'?'second':'shelf:'+k,labels[k]+' <b>'+entries.filter(x=>k==='mom'?inQueue(x):m(x)?.status===k).length+'</b>','familyLink',filters.shelf===k)).join('')+'</div>'+'<div class="folders11">'+btn('theme:5',L('All titles','Вся коллекция')+' <b>'+entries.filter(m).length+'</b>','secret11')+'</div>'
 }
 function configure(){
  const labels={...status(),mom:secondName()};
@@ -1187,6 +1190,7 @@ function configure(){
  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.filter(k=>k!=='mom').map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
 // HIDDEN:  tool.querySelector('header').insertAdjacentHTML('afterend','<div class="quick10">'+btn(ru?'en':'ru',L('Language　EN','Язык　RU'))+btn('videoSettings',L('Video','Видео'))+(PRIVATE?btn('demo',L('Try demo','Демо')):btn('sync',L('Sync','Синхронизация')))+'</div>');
  tool.querySelector('header').insertAdjacentHTML('afterend','<div id="tgStrip"><strong>'+L('Inbox','Входящие')+'</strong>'+sources8()+'</div><div class="quick10">'+btn(ru?'en':'ru',L('Language　EN','Язык　RU'))+btn('videoSettings',L('Video','Видео'))+(PRIVATE?btn('demo',L('Try demo','Демо')):btn('sync',L('Sync','Синхронизация')))+'</div>');
+ tool.querySelector('header').insertAdjacentHTML('afterend','<div class="layout16" role="group" aria-label="'+L('Appearance','Оформление')+'">'+['CinemaTheatre','Spotify'].map((v,i)=>btn('layout15:'+i,v,'',music15===!!i)).join('')+'</div>');
 
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
@@ -1225,7 +1229,8 @@ function pendingPage(){
 // HIDDEN:  return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'softVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+status().later+' <b>'+count()+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',L('All','Все'),' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search Later','Поиск в очереди')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
 // HIDDEN:  return '<div class="row"><h2 class="push">'+(pendingOnly?L('Pending','Не разобрано'):status().later)+' <b>'+(pendingOnly?pending.length:count())+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><div class="row">'+btn('pending','Pending <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',status().later,' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search','Поиск')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
- return '<div class="row"><h2 class="push">'+(pendingOnly?L('Pending','Не разобрано'):status().later)+' <b>'+(pendingOnly?pending.length:count())+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><div class="row">'+btn('pending',L('Pending','Не разобрано')+' <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',status().later,' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search','Поиск')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+// HIDDEN:  return '<div class="row"><h2 class="push">'+(pendingOnly?L('Pending','Не разобрано'):status().later)+' <b>'+(pendingOnly?pending.length:count())+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><div class="row">'+btn('pending',L('Pending','Не разобрано')+' <b>'+pending.length+'</b>','',pendingOnly)+btn('allLater',status().later,' ',!pendingOnly)+'</div><input id="pendingQ" type="search" placeholder="'+L('Search','Поиск')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
+ return '<div class="row"><h2 class="push">'+(pendingOnly?L('Unsorted','Без списка'):status().later)+' <b>'+(pendingOnly?pending.length:count())+'</b></h2>'+btn('catalog',L('Go to Collection','К коллекции'),'familyLink goVault')+'</div><input id="pendingQ" type="search" placeholder="'+L('Search','Поиск')+'" value="'+esc(personalFilter)+'"><div id="pendingList">'+pendingRows(pool)+'</div>'
 }
 // HIDDEN: function pendingRows(pool=entries.filter(x=>m(x)?.status==='later'&&(!pendingOnly||m(x).pending))){
 function pendingRows(pool=entries.filter(x=>pendingOnly?m(x)?.pending:m(x)?.status==='later'&&!m(x)?.pending)){
@@ -1378,8 +1383,9 @@ async function scanFiles(files){
  }
 }
 function showMore(){
- const n=entries.filter(x=>m(x)?.pending).length;
- return n?btn('pending','Pending <b>'+n+'</b>','pendingLink'):''
+// HIDDEN:  const n=entries.filter(x=>m(x)?.pending).length;
+// HIDDEN:  return n?btn('pending','Pending <b>'+n+'</b>','pendingLink'):''
+ return ''
 }
 const clap=(tilt)=>'<span class="cinelogo '+tilt+'"><b>Cinema</b><i>Theatre</i></span>';
 function inlineRows(x){
@@ -1389,28 +1395,55 @@ function inlineRows(x){
 const genreGroups=()=>[[3,6,4,0],[7,1,5,9],[8,3,2]].map((a,j)=>[...new Set([...a,...entries.flatMap((x,i)=>i>=11&&[ /space|космос|марс|star trek|star wars|планет/i,/mystery|детектив/i,/fantasy|фэнтези/i][j].test([x.title,x.original,...x.genres].join(' '))?[i]:[])])]);
 function tags12(x,i){
  const d=m(x),state=d.pending?'pending':d.status;
- const tags=['<span class="'+state+'">'+(state==='pending'?L('Pending','Не разобрано'):status()[state])+'</span>'];
+// HIDDEN:  const tags=['<span class="'+state+'">'+(state==='pending'?L('Pending','Не разобрано'):status()[state])+'</span>'];
+const tags=['<span class="'+state+'">'+(state==='pending'?L('Unsorted','Без списка'):status()[state])+'</span>'];
  if(second[x.id])tags.push('<span class="secret12">'+secondName()+(inArchive(x)?' — '+L('Archive','Архив'):'')+'</span>');
  membership11(x).slice(0,5).forEach((on,j)=>{if(on)tags.push('<span>'+titles11()[j]+'</span>')});
- return '<div class="tags12"><div>'+tags.join('')+'</div>'+btn('tags12:'+i,'<b aria-hidden="true">+</b>'+L('Add','Добавить'),'add12')+'</div>'
+// HIDDEN:  return '<div class="tags12"><div>'+tags.join('')+'</div>'+btn('tags12:'+i,'<b aria-hidden="true">+</b>'+L('Add','Добавить'),'add12')+'</div>'
+return '<div class="tags12"><div>'+tags.join('')+'</div>'+btn('tags12:'+i,'<b aria-hidden="true">+</b>'+L('Edit','Изменить'),'add12')+'</div>'
 }
+// HIDDEN: function edit12(i){
+// HIDDEN:  const x=entries[i],d=m(x);if(!d)return;
+// HIDDEN:  const list={pending:L('Pending','Не разобрано'),...status()};
+// HIDDEN:  const radios=Object.entries(list).map(([v,t])=>'<label><input type="radio" name="list12" value="'+v+'" '+(v===d.status?'checked':'')+'>'+t+'</label>').join('');
+// HIDDEN:  const secret=inArchive(x)?'<p>Secret Folder — '+L('Restore from Archive only','Вернуть можно только из архива')+'</p>':inQueue(x)?'<p>Secret Folder — '+L('Active','В очереди')+'</p>':'<label><input type="checkbox" id="secret12">Secret Folder</label>';
+// HIDDEN:  pop(L('Add to','Добавить в'),'<strong>'+heading(x)+'</strong><fieldset class="checks11 list12"><legend>'+L('My lists','Мои списки')+'</legend>'+radios+secret+'</fieldset>'+checks11(x)+'<button id="save12">'+L('Save','Сохранить')+'</button>');
+// HIDDEN:  $('save12').onclick=()=>{
+// HIDDEN:   const selected=tool.querySelector('input[name=list12]:checked');
+// HIDDEN:   if(!selected)return;
+// HIDDEN:   d.collections11=[...read11(tool),true];
+// HIDDEN:   if($('secret12')?.checked&&!second[x.id])keepSecond(x.id,'queue');
+// HIDDEN:   place(x,selected.value);
+// HIDDEN:   const y=$('dialog').scrollTop;
+// HIDDEN: // HIDDEN:   tool.close();draw();film(i);$('dialog').scrollTop=y
+// HIDDEN:   const detailOpen=$('dialog').open;
+// HIDDEN:   tool.close();draw();if(detailOpen){film(i);$('dialog').scrollTop=y}
+// HIDDEN:  };
+// HIDDEN: }
 function edit12(i){
  const x=entries[i],d=m(x);if(!d)return;
- const list={pending:L('Pending','Не разобрано'),...status()};
- const radios=Object.entries(list).map(([v,t])=>'<label><input type="radio" name="list12" value="'+v+'" '+(v===d.status?'checked':'')+'>'+t+'</label>').join('');
- const secret=inArchive(x)?'<p>Secret Folder — '+L('Restore from Archive only','Вернуть можно только из архива')+'</p>':inQueue(x)?'<p>Secret Folder — '+L('Active','В очереди')+'</p>':'<label><input type="checkbox" id="secret12">Secret Folder</label>';
- pop(L('Add to','Добавить в'),'<strong>'+heading(x)+'</strong><fieldset class="checks11 list12"><legend>'+L('My lists','Мои списки')+'</legend>'+radios+secret+'</fieldset>'+checks11(x)+'<button id="save12">'+L('Save','Сохранить')+'</button>');
- $('save12').onclick=()=>{
-  const selected=tool.querySelector('input[name=list12]:checked');
-  if(!selected)return;
-  d.collections11=[...read11(tool),true];
-  if($('secret12')?.checked&&!second[x.id])keepSecond(x.id,'queue');
-  place(x,selected.value);
-  const y=$('dialog').scrollTop;
-// HIDDEN:   tool.close();draw();film(i);$('dialog').scrollTop=y
-  const detailOpen=$('dialog').open;
-  tool.close();draw();if(detailOpen){film(i);$('dialog').scrollTop=y}
+ const personal=Object.entries(status()).map(([k,v])=>'<label><input type="checkbox" name="list12" value="'+k+'" '+(d.status===k?'checked':'')+'>'+v+'</label>').join('');
+ const secret=inArchive(x)?'<small>Secret Folder / '+L('Archived','В архиве')+'</small>':'<label><input type="checkbox" id="secret12" '+(inQueue(x)?'checked':'')+'>Secret Folder</label>';
+ const info=()=>Object.hasOwn(status(),d.status)?status()[d.status]:L('Unsorted','Без списка');
+ pop(L('My lists','Мои списки'),'<section id="editor16"><div class="title16"><img alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><div>'+heading(x)+'<small id="state16">'+info()+'</small></div></div><fieldset class="checks11 list12">'+personal+secret+'</fieldset>'+checks11(x)+'</section>');
+ let dirty=false;
+ $('editor16').onchange=e=>{
+  const b=e.target;
+  if(b.name==='list12'){
+   for(const c of tool.querySelectorAll('[name=list12]'))if(c!==b)c.checked=false;
+   place(x,b.checked?b.value:'pending');
+  }else if(b.id==='secret12'){
+   if(b.checked)keepSecond(x.id,'queue');else if(inQueue(x))delete second[x.id];
+   save()
+  }else{d.collections11=[...read11(tool),true];save()}
+  dirty=true;$('state16').textContent=info()
  };
+ tool.addEventListener('close',()=>{
+  if(!dirty)return;
+  const y=scrollY,top=$('dialog').scrollTop,open=$('dialog').open;
+  draw();scrollTo(0,y);
+  if(open){film(i);$('dialog').scrollTop=top}
+ },{once:true})
 }
 function movieCard(x,i){
  const d=r(x),mark=m(x);
@@ -1448,7 +1481,8 @@ function exists(x){
 function badges(x){
  const a=[];
 // HIDDEN:  if(m(x)&&!forceFamily)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
- if(m(x)&&destination().mine)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
+// HIDDEN:  if(m(x)&&destination().mine)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?'Pending':status()[m(x).status]));
+if(m(x)&&destination().mine)a.push(L('Already in library','Уже в базе')+' — '+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status]));
 // HIDDEN:  if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Watched','Просмотренные'):L('To download','Нужно скачать')));
  if(second[x.id])a.push(secondName()+' — '+(inArchive(x)?L('Archive','Архив'):L('Active','Актуальные')));
  return a.map(t=>'<span class="existing">'+t+'</span>').join('')
@@ -1474,7 +1508,8 @@ function cards(rows){
  const title=heading(x),i=idx(x),image=mode===4?r(x).bg:poster(x.id);
 // HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
 // HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
- return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
+// HIDDEN:  return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
+return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status])+'</em></span>')
  }).join('')||L('No results. Try resetting filters.','Сбрось фильтры, чтобы увидеть больше.');
  if(rows.length>showN)$('grid').insertAdjacentHTML('beforeend',btn('moreGrid',L('Show more','Показать ещё'),'moreGrid'))
 }
@@ -1538,6 +1573,9 @@ const later=()=>btn('later',status().later+' <b>'+count()+'</b>');
 // HIDDEN: const go=v=>{if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
 const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
 let music15=localStorage.getItem('ct.layout')==='spotify';
+const viewKey16=()=>music15?'ct.spotify.view':'ct.cinema.view';
+const mode16=()=>load(viewKey16(),3);
+mode=mode16();
 function dots15(i){return '<button class="dots15" data-a="actions15:'+i+'" aria-label="'+L('More actions','Ещё действия')+'">•••</button>'}
 function actions15(i){
  const x=entries[i],d=m(x);if(!d)return;
@@ -1548,7 +1586,8 @@ function actions15(i){
  ['config',L('Add to lists','Добавить в списки'),()=>edit12(i)],
  ...(url?[['tg',L('Open IMDb','Открыть IMDb'),()=>window.open(url,'_blank','noopener')]]:[]),
  ...(navigator.share?[['sync',L('Share','Поделиться'),()=>navigator.share({title:name(x),text:name(x)+' ('+x.year+')',...(url?{url}:{})}).catch(()=>{})]]:[])];
- sheet.innerHTML='<header><img alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><div><strong>'+esc(name(x))+'</strong><small>'+x.year+' / '+(d.pending?L('Pending','Не разобрано'):status()[d.status]||'')+((inQueue(x)||inArchive(x))?' / Secret Folder':'')+'</small></div></header>'+actions.map(([icon,t])=>'<button>'+ctIcon(icon)+t+'</button>').join('');
+// HIDDEN:  sheet.innerHTML='<header><img alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><div><strong>'+esc(name(x))+'</strong><small>'+x.year+' / '+(d.pending?L('Pending','Не разобрано'):status()[d.status]||'')+((inQueue(x)||inArchive(x))?' / Secret Folder':'')+'</small></div></header>'+actions.map(([icon,t])=>'<button>'+ctIcon(icon)+t+'</button>').join('');
+sheet.innerHTML='<header><img alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><div><strong>'+esc(name(x))+'</strong><small>'+x.year+' / '+(d.pending?L('Unsorted','Без списка'):status()[d.status]||'')+((inQueue(x)||inArchive(x))?' / Secret Folder':'')+'</small></div></header>'+actions.map(([icon,t])=>'<button>'+ctIcon(icon)+t+'</button>').join('');
  document.body.append(sheet);railCleanup?.();sheet.showModal();
  sheet.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{sheet.close();actions[j][2]()});
  sheet.onclick=e=>{if(e.clientY<sheet.getBoundingClientRect().top||e.clientX<sheet.offsetLeft||e.clientX>sheet.offsetLeft+sheet.offsetWidth)sheet.close()};
@@ -1557,7 +1596,10 @@ function actions15(i){
  sheet.ontouchend=e=>{if(y!=null&&e.changedTouches[0].clientY-y>70)sheet.close();sheet.style.translate=''};
  sheet.onclose=()=>{sheet.remove();if(view==='home'&&!document.querySelector('dialog[open]'))observeCovers()}
 }
-function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Pending','Не разобрано'):status()[m(x).status]||'')+'</small></span>')+dots15(idx(x))+'</div>'}
+// HIDDEN: // HIDDEN: function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Pending','Не разобрано'):status()[m(x).status]||'')+'</small></span>')+dots15(idx(x))+'</div>'}
+// HIDDEN: function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status]||'')+'</small></span>')+dots15(idx(x))+'</div>'}
+// HIDDEN: function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Pending','Не разобрано'):status()[m(x).status]||'')+'</small></span>')+btn('tags12:'+idx(x),'<span aria-hidden="true">＋</span><span class="srShelf">'+L('Edit lists','Изменить списки')+'</span>','dots15')+'</div>'}
+function row15(x){return '<div class="row15">'+btn('film:'+idx(x),'<img loading="lazy" alt="" src="'+esc(poster(x.id)||r(x).bg)+'"><span>'+esc(name(x))+'<small>'+x.year+' / '+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status]||'')+'</small></span>')+btn('tags12:'+idx(x),'<span aria-hidden="true">＋</span><span class="srShelf">'+L('Edit lists','Изменить списки')+'</span>','dots15')+'</div>'}
 function draw(){
  document.body.classList.toggle('music15',music15);
 // HIDDEN:  document.documentElement.lang=ru?'ru':'en';document.title='CinemaTheatre · '+L('My movies','Моё кино');
@@ -1576,7 +1618,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"')+btn(ru?'en':'ru',L('EN','RU'),'lang').replace('<button','<button title="'+L('Switch to Russian','Переключить на английский')+'" aria-label="'+L('Switch to Russian','Переключить на английский')+'"');
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<div id="tgStrip">'+sources8()+'</div>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
- $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<button id="switch15" data-a="layout15" aria-label="'+L('Switch layout','Сменить оформление')+'">'+(music15?'Spotify':'Cinema')+'</button>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+// HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<button id="switch15" data-a="layout15" aria-label="'+L('Switch layout','Сменить оформление')+'">'+(music15?'Spotify':'Cinema')+'</button>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+$('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -1694,15 +1737,32 @@ function pop(title,body){
 function logos(){
  pop(L('Choose a logo','Выбери логотип'),marks().map((z,i)=>'<button class="brand" data-mark="'+i+'" aria-pressed="'+(i===identity)+'">'+z+'</button>').join(''))
 }
-let hold,origin;
-function cancelHold(){clearTimeout(hold)}
-document.addEventListener('pointerdown',e=>{
- if(!e.target.closest('#head .brand'))return;
-// HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+// HIDDEN: let hold,origin;
+// HIDDEN: function cancelHold(){clearTimeout(hold)}
+// HIDDEN: document.addEventListener('pointerdown',e=>{
+// HIDDEN:  if(!e.target.closest('#head .brand'))return;
+// HIDDEN: // HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+// HIDDEN: // HIDDEN:  origin=[e.clientX,e.clientY];
+// HIDDEN: // HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
 // HIDDEN:  origin=[e.clientX,e.clientY];
-// HIDDEN:  origin=[e.clientX,e.clientY];hold=setTimeout(logos,550)
+// HIDDEN: });
+let hold,origin,held16=false;
+function cancelHold(){clearTimeout(hold);origin=null}
+document.addEventListener('pointerdown',e=>{
+ cancelHold();held16=false;
+ if(!e.isPrimary||e.button!==0||!e.target.closest('#head .brand'))return;
  origin=[e.clientX,e.clientY];
-});
+ hold=setTimeout(()=>{
+  if(!origin||document.hidden||document.querySelector('dialog[open]'))return;
+  held16=true;origin=null;configure()
+ },1500)
+},true);
+document.addEventListener('click',e=>{
+ if(held16&&e.detail){held16=false;e.preventDefault();e.stopImmediatePropagation()}
+},true);
+window.addEventListener('blur',cancelHold);
+document.addEventListener('visibilitychange',cancelHold);
+document.addEventListener('dragstart',e=>{if(e.target.closest('#head .brand'))e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)cancelHold()});
 for(const event of ['pointerup','pointercancel','scroll'])document.addEventListener(event,cancelHold);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#head .brand'))e.preventDefault()});
@@ -2064,7 +2124,8 @@ const meta=x=>esc([duration(x),x.genres.map(genre).join(', ')].filter(Boolean).j
 // HIDDEN: }
 // HIDDEN: const routePage=v=>['home','catalog','later','family'].includes(v);
 const routePage=v=>['home','catalog','later','family','vkInbox8','inbox'].includes(v);
-const routeState=()=>({ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
+// HIDDEN: const routeState=()=>({ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
+const routeState=()=>({skin16:music15,ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
 history.scrollRestoration='manual';
 function savePosition(){
  if(routePage(view))history.replaceState(routeState(),'',location.href);
@@ -2075,7 +2136,8 @@ function visit(v,opts={}){
  vkLine=-1;batch8=null;
  filters=opts.filters||{};archive=false;searchSecond='';forceFamily=false;
  personalFilter='';pendingOnly=!!opts.pending;showN=48;view=v;
- history.pushState({...routeState(),y:0},'',location.href);
+// HIDDEN:  history.pushState({...routeState(),y:0},'',location.href);
+mode=music15&&filters.theme!=null?2:mode16();history.pushState({...routeState(),y:0},'',location.href);
  draw();scrollTo(0,0)
 }
 window.addEventListener('popstate',e=>{
@@ -2084,7 +2146,8 @@ window.addEventListener('popstate',e=>{
  if(tool.open)tool.close();
  if($('dialog').open)$('dialog').close();
  if(tgPost)tgLeave();
- vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
+// HIDDEN:  vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
+vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.skin16===music15?state.mode||3:mode16();archive=state.archive;forceFamily=false;
  personalFilter=state.personalFilter||'';pendingOnly=!!state.pendingOnly;searchSecond=state.searchSecond||'';
  draw();scrollTo(0,state.y||0)
 });
@@ -2218,7 +2281,12 @@ document.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const [a,k,v]=b.dataset.a.split(':'),i=+k;
  switch(a){
- case 'layout15':music15=!music15;localStorage.setItem('ct.layout',music15?'spotify':'cinema');draw();return;
+// HIDDEN:  case 'layout15':music15=!music15;localStorage.setItem('ct.layout',music15?'spotify':'cinema');draw();return;
+case 'layout15':{
+ if(music15===!!i)return;
+ const y=tool.scrollTop;
+ music15=!!i;localStorage.setItem('ct.layout',music15?'spotify':'cinema');mode=mode16();draw();tool.querySelectorAll(".layout16 button").forEach((el,j)=>el.setAttribute("aria-pressed",String(j===i)));tool.scrollTop=y;return
+}
  case 'actions15':return actions15(i);
  case 'random15':{const a=themes()[filters.theme][1].filter(j=>m(entries[j]));if(a.length)film(a[Math.floor(Math.random()*a.length)]);return}
  case 'dock14':return navigate14(k);
@@ -2364,7 +2432,8 @@ document.onclick=async e=>{
  layout=i;put('ct-layout',i);draw();
  $('tonight11')?.scrollTo({left:pos*$('tonight11').clientWidth,behavior:'instant'});return
  }
- case 'mode':mode=i;break;
+// HIDDEN:  case 'mode':mode=i;break;
+case 'mode':mode=i;put(viewKey16(),i);break;
  case 'reroll':roll++;break;
 // HIDDEN:  case 'theme':filters.theme=filters.theme===i?null:i;break;
 // HIDDEN:  case 'theme':{
@@ -2377,7 +2446,8 @@ document.onclick=async e=>{
 // HIDDEN:  case 'themeBack':if(history.state?.ctTheme)history.back();else leaveTheme();return;
 // HIDDEN:  case 'shelf':if(k==='mom')filters.mom=!filters.mom;else filters.shelf=filters.shelf===k?'':k;break;
 // HIDDEN:  case 'theme':return visit('catalog',{filters:{theme:i}});
- case 'theme':if(music15)mode=2;return visit('catalog',{filters:{theme:i}});
+// HIDDEN:  case 'theme':if(music15)mode=2;return visit('catalog',{filters:{theme:i}});
+case 'theme':return visit('catalog',{filters:{theme:i}});
 // HIDDEN:  case 'discover':$('discoverCT').scrollIntoView({block:'start',behavior:'smooth'});return;
  // HIDDEN: case 'discover':$('discoverCT').scrollIntoView({block:'start',behavior:'smooth'});return;
  case 'shelf':if(k==='later')return visit('later');return visit('catalog',{filters:{shelf:k}});
@@ -2398,7 +2468,8 @@ const ctIcons={
  connect:'M4 3h16v18H4zM4 9h16M4 15h16M10 9v12',
  paste:'M8 5H5v16h14V5h-3 M9 3h6v4H9z M9 12h6 M9 16h4',
  choose:'M3 5h18v15H3z M3 17l5-5 4 4 4-5 5 6 M10 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
- config:'M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z',
+// HIDDEN:  config:'M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z',
+ config:'M10 2h4l.6 2.5 2 .9L19 4l2 3.5-1.9 1.8.3 2.2L22 13l-1.4 3.7-2.7-.2-1.6 1.7.3 2.6L13 22l-1.5-2.2-2.1-.4L7.5 21 4 19l.9-2.6-1-1.8L2 14v-4l2.4-.6 1-2L4.5 5 8 3l1 1.5Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
  sync:'M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5',
  tg:'M2 11L22 3l-5 18-6-6-4 3v-5z M7 13l9-5-5 7'
 };
@@ -2789,17 +2860,20 @@ function watchRail(el){
  function clear(){clearTimeout(timer);clearInterval(clock13);player?.destroy?.();player=null;if(owner15===el){stopCover();owner15=null}silent=true;paint13(false);progress13(0)}
  function bind13(i){
   icon13('.plus13','add',L('Add to lists','Добавить в списки'));
-  el.querySelector('.plus13').onclick=()=>edit12(i);
+// HIDDEN:   el.querySelector('.plus13').onclick=()=>edit12(i);
+el.querySelector('.plus13').onclick=e=>{e.stopPropagation();edit12(i)};
   paint13(false);
   const a=el.querySelector('.audio13'),t=el.querySelector('.toggle13');if(!t)return;
-  a.onclick=()=>{if(!playingCT)return;silent=!silent;
+// HIDDEN:   a.onclick=()=>{if(!playingCT)return;silent=!silent;
+a.onclick=()=>{if(owner15!==el||!playingCT)return;silent=!silent;
    if(playingCT.tagName==='VIDEO')playingCT.muted=silent;
    else if(player?.unMute)silent?player.mute():player.unMute();
    paint13(running)
   };
   t.onclick=()=>{
    paused13=running?pool[pos].id:null;
-   if(!playingCT){start(true);return}
+// HIDDEN:    if(!playingCT){start(true);return}
+if(owner15!==el||!playingCT){start(true);return}
    if(playingCT.tagName==='VIDEO'){if(running)playingCT.pause();else playingCT.play().catch(clear)}
    else if(player?.pauseVideo){if(running)player.pauseVideo();else player.playVideo()}
    else{paused13=pool[pos].id;clear()}
@@ -2822,13 +2896,16 @@ function watchRail(el){
   el.innerHTML='<article class="spotCard '+(classic?'classic10':'cinema10')+'"><div class="spotVideo">'+btn('film:'+i,artFor(x),'stillBtn')+'</div>'+btn('film:'+i,thumb+'<span>'+heading(x)+'<small>'+meta(x)+'</small></span>','spotInfo')+'</article>';
   const video=videoPrefs.enabled&&(loopFor(x)||clipFor(x));
 // HIDDEN:   const card=el.querySelector('.spotCard');
-  if(!music15){if(active)start();return} const card=el.querySelector('.spotCard');
+// HIDDEN:   if(!music15){if(active)start();return} const card=el.querySelector('.spotCard');
+ const card=el.querySelector(".spotCard");
   card.classList.toggle('youtube13',!!video&&!loopFor(x));
-  card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" class="plus13"></button>'+(video?'<button type="button" class="audio13"></button><button type="button" class="toggle13"></button>':'')+'</div>');
+// HIDDEN:   card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" class="plus13"></button>'+(video?'<button type="button" class="audio13"></button><button type="button" class="toggle13"></button>':'')+'</div>');
+card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" class="plus13"></button>'+(video&&loopFor(x)?'<button type="button" class="audio13"></button><button type="button" class="toggle13"></button>':'')+'</div>');
   if(video)el.querySelector('.spotVideo').insertAdjacentHTML('beforeend','<div class="line13"><i></i></div>');
   if(!card.classList.contains('youtube13'))el.querySelector('.spotVideo').append(card.querySelector('.keys13'));
   bind13(i);
-  card.insertAdjacentHTML('beforeend',dots15(i));
+// HIDDEN:   card.insertAdjacentHTML('beforeend',dots15(i));
+ if(card.classList.contains('youtube13'))card.querySelector('.keys13').classList.add('yt16');
   const img=el.querySelector('.spotInfo img');if(img)img.onerror=()=>img.hidden=true;
   el.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=+b.dataset.pos;render()});
   el.querySelector('.stillBtn').setAttribute('aria-label',name(x));
@@ -3106,7 +3183,8 @@ function dock14(){
  let nav=$('dock14');
  if(!nav){nav=document.createElement('nav');nav.id='dock14';document.body.append(nav)}
 // HIDDEN:  const visible=['home','catalog','later','family'].includes(view)&&!forceFamily;
- const visible=music15&&['home','catalog','later','family'].includes(view)&&!forceFamily;
+// HIDDEN:  const visible=music15&&['home','catalog','later','family'].includes(view)&&!forceFamily;
+const visible=['home','catalog','later','family'].includes(view)&&!forceFamily;
  document.body.classList.toggle('hasDock14',visible);
  nav.hidden=!visible;
  if(!visible)return;
@@ -4053,9 +4131,11 @@ body #app .art7 .full7{z-index:1}
 #app .choices11 .watching{background:linear-gradient(115deg,#253f6b,#252f4b);color:#bfdcff}
 #app .choices11 .watched{background:linear-gradient(115deg,#294b37,#23352e);color:#c3efbd}
 #app .choices11 button:active{transform:scale(.97);filter:brightness(1.3)}
-#app #themes button.ctTheme3{background:repeating-linear-gradient(120deg,#ff485717 0 2px,transparent 2px 13px),linear-gradient(100deg,#310617,#82002277),var(--still) center/cover;color:#ffb8af;font:800 17px system-ui;text-transform:uppercase;letter-spacing:.04em}
+/* HIDDEN: #app #themes button.ctTheme3{background:repeating-linear-gradient(120deg,#ff485717 0 2px,transparent 2px 13px),linear-gradient(100deg,#310617,#82002277),var(--still) center/cover;color:#ffb8af;font:800 17px system-ui;text-transform:uppercase;letter-spacing:.04em} */
+#app #themes button.ctTheme3{background:linear-gradient(100deg,#310617,#82002277),var(--still) center/cover;color:#ffb8af;font:800 17px system-ui;text-transform:uppercase;letter-spacing:.04em}
 #app #themes button.ctTheme4{background:radial-gradient(circle at 85% 90%,#ffbf4a99,transparent 49%),linear-gradient(115deg,#532610,#ac541e77),var(--still) center/cover;color:#ffedc5;font:italic 700 23px Georgia;text-transform:none;letter-spacing:-.03em}
-#app #themes button.ctTheme4:before{border-radius:50%;background:repeating-radial-gradient(circle,#fff4c34d 0 1px,transparent 2px 12px)}
+/* HIDDEN: #app #themes button.ctTheme4:before{border-radius:50%;background:repeating-radial-gradient(circle,#fff4c34d 0 1px,transparent 2px 12px)} */
+#app #themes button.ctTheme4:before{display:none}
 @media(min-width:700px){#app #themes:has(>button:nth-child(5)){grid-template-columns:repeat(6,1fr)}#app #themes:has(>button:nth-child(5)) button{grid-column:span 2}#app #themes:has(>button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}#app #pendingList .decide11{display:grid;grid-template-columns:1fr 1fr;align-items:center}#app .choices11{margin:0}}
 .checks11{padding:0;border:0;min-width:0}
 .checks11 legend{font-weight:700;margin-bottom:10px}
@@ -4125,7 +4205,8 @@ body #app{width:100%;max-width:none;box-sizing:border-box;padding-inline:0}
 #dialog #previewSlot{min-height:0;aspect-ratio:16/9}
 #dialog .cinestill:has(.art7) .art7{height:auto;aspect-ratio:16/9}
 #dialog #previewSlot .play12{display:grid;place-items:center;width:66px;height:66px;padding:0;color:white;background:transparent;border:0;filter:drop-shadow(0 2px 6px #000b)}
-body #dialog .dialog-top .close,body #tools header [data-close],body #preview header [data-close]{display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:#ff565e;font:400 44px/1 Arial;width:50px;height:50px;min-height:50px;padding:0;text-shadow:0 1px 5px #24050ba1}
+/* HIDDEN: body #dialog .dialog-top .close,body #tools header [data-close],body #preview header [data-close]{display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:#ff565e;font:400 44px/1 Arial;width:50px;height:50px;min-height:50px;padding:0;text-shadow:0 1px 5px #24050ba1} */
+body #dialog .dialog-top .close,body #tools header [data-close],body #preview header [data-close]{display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:#fff;font:400 44px/1 Arial;width:50px;height:50px;min-height:50px;padding:0;text-shadow:0 1px 5px #24050ba1}
 @keyframes breathe12{from{scale:1}to{scale:1.047}}
 @media(prefers-reduced-motion:no-preference){
 #app :is(#spotRail,.feed15) .spotVideo:not(:has(.ready)) .wide7 .full7,#app #tonight11 .hero.style0:before,#app #tonight11 .hero>img,#dialog .cinestill .wide7 .full7{animation:breathe12 9s ease-in-out infinite alternate}
@@ -4151,7 +4232,8 @@ body #dialog .dialog-top .close,body #tools header [data-close],body #preview he
 #app .front .feature9 :is(#spotRail,.feed15) .spotCard .spotVideo.spotVideo{max-height:min(480px,54svh)}
 #app .front .feature9 :is(#spotRail,.feed15) .classic10 .spotVideo.spotVideo{max-height:min(425px,47svh)}
 }
-@scope (body.music15) {
+/* HIDDEN: @scope (body.music15) { */
+@scope (body) {
 
 #app :is(#spotRail,.feed15) .keys13{position:absolute;right:9px;bottom:10px;display:flex;flex-direction:column;z-index:4;gap:2px}
 #app :is(#spotRail,.feed15) .spotVideo{position:relative}
@@ -4187,6 +4269,8 @@ body.hasDock14 #warn{bottom:calc(74px + env(safe-area-inset-bottom))}
 body.hasDock14:has(#draft:focus) #dock14,body.hasDock14:has(#q:focus) #dock14{display:none}
 #tools .add14{display:grid;gap:10px}
 #tools .add14 button{display:flex;align-items:center;justify-content:start;padding:14px;gap:12px;background:#ffbc9215;border:1px solid #ffbc9226;color:#ffcfb4;font-weight:650}
+}
+@scope (body.music15) {
 #app .quick14{display:flex;gap:7px;margin:12px 0}
 #app .quick14 button{min-height:42px;padding:9px 16px;border:0;border-radius:22px;background:#ffffff0e;color:#e5e0ed}
 #app .quick14 button[aria-pressed=true]{color:#2e1b14;background:#ffc09c}
@@ -4250,4 +4334,38 @@ body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .k
 body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .dots15{bottom:0;right:6px;z-index:5}
 body.music15 #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{padding-right:4px}
 
+
+#tools .layout16{display:grid;grid-template-columns:1.2fr 1fr;gap:4px;background:#0f0d14;padding:4px;border-radius:16px;margin:12px 0}
+#tools .layout16 button{background:none;border:0;color:#bcb6c6;min-height:44px;font:600 14px system-ui;padding:4px}
+#tools .layout16 [aria-pressed=true]{background:#493949;color:#ffe2cf;border-radius:12px}
+#tools #editor16 .title16{display:flex;align-items:center;gap:16px;font-size:18px;font-weight:650;padding:6px 0 14px}
+#editor16 .title16 img{width:54px;height:78px;border-radius:6px;object-fit:cover}
+#editor16 small{display:block;color:#ffbe9a;margin-top:5px;font:14px system-ui}
+#tools #editor16 .checks11{display:block;padding:0;margin:0 0 14px;border:none}
+#tools #editor16 .checks11 label{background:none;border:none;border-top:1px solid #ffffff10;border-radius:0;display:flex;flex-direction:row-reverse;justify-content:space-between;min-height:46px;padding:0 4px;font:500 16px system-ui}
+#tools #editor16 input{width:21px;height:21px;accent-color:#ffbb98}
+#tools #editor16 legend{font-size:18px;padding:8px 0}
+#app .folders11 .secret11{grid-column:1/-1}
+body.hasDock14 #dock14:not([hidden]){background:#17151ef5;backdrop-filter:blur(20px);border-top:1px solid #ffffff14;box-shadow:0 -6px 24px #0003;padding:6px max(3px,calc((100vw - 610px)/2)) calc(6px + env(safe-area-inset-bottom))}
+body.hasDock14 #dock14 button{color:#b3acbc;font:500 clamp(10px,3vw,13px) system-ui;gap:2px;min-width:0}
+body.hasDock14 #dock14 button[aria-current]{color:#ffbe9e}
+body.hasDock14 #dock14 button[aria-current] svg{background:#ffba9920;padding:4px 15px;border-radius:18px;box-sizing:content-box}
+body.hasDock14 #dock14 button:last-child svg{padding:4px 10px;border-radius:14px}
+#app #tonight11 .hero.style0{height:clamp(195px,56cqw,410px);min-height:0;align-items:flex-end;background:linear-gradient(0deg,#090714ed,transparent 85%),var(--bg) center/cover}
+#app #tonight11 .hero.style0>img{display:none}
+#app #tonight11 .hero.style0 .titling{max-width:100%;width:100%;text-shadow:0 1px 6px black}
+#app #tonight11 .hero.style1{display:grid;grid-template-columns:40% minmax(0,1fr);gap:16px;align-items:center;padding:18px;min-height:clamp(235px,67cqw,455px);background:linear-gradient(110deg,#342838,#15131c)}
+#app #tonight11 .hero.style1>img{position:static;grid-area:1/1;width:100%;height:auto;aspect-ratio:2/3;max-height:390px;object-fit:contain;border-radius:9px;box-shadow:0 8px 20px #0006;transform:none}
+#app #tonight11 .hero.style1 .titling{grid-area:1/2;max-width:100%;width:100%;overflow-wrap:anywhere}
+#app #tonight11 .hero.style1 h1{font-size:clamp(18px,5vw,36px)}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13{display:grid;grid-template-columns:minmax(0,1fr) 56px}
+body #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .keys13.yt16{position:static;grid-column:2;grid-row:2;padding:0 8px 0 0;min-height:0;align-self:center}
+body #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{grid-column:1;grid-row:2;min-width:0}
+#app .front .feature9 :is(#spotRail,.feed15) .keys13 button.plus13:not(.toggle13){background:#ffbe99;color:#211720}
+body #dialog .dialog-top .close{color:white;text-shadow:0 1px 6px #000;outline-offset:-5px}
+#app #tonight11 .hero.style1 .titling{margin-top:0}
+#app .row15 button.dots15{font-size:26px;color:#ffbe99}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .keys13 button.plus13{color:#241b20;background:#ffbe99}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard:not(.youtube13) .keys13{bottom:6px;gap:1px}
+#app .folders11:has(.secret11:only-child){grid-template-columns:1fr}
 </style></html>
