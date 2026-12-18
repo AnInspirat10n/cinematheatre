@@ -1512,7 +1512,11 @@ function cards(rows){
 // HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
 // HIDDEN:  return btn('film:'+i,'<img alt="" loading="lazy" src="'+image+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
 // HIDDEN:  return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?'Pending':status()[m(x).status])+'</em></span>')
-return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status])+'</em></span>')
+// HIDDEN: return btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status])+'</em></span>')
+const card18=btn('film:'+i,(mode===4?artFor(x):'')+'<img alt="" loading="lazy" src="'+poster(x.id)+'"><span class="copy">'+(videoPrefs.enabled&&clipFor(x)?'<span class="previewFlag" aria-label="Trailer">▶</span>':'')+''+title+stars(x)+'<small>'+meta(x)+'</small>'+(mode===2?'<small>'+esc(cast(x).join(', '))+'</small>':'')+'<em>'+(m(x).pending?L('Unsorted','Без списка'):status()[m(x).status])+'</em></span>')
+
+ if(mode!==3&&mode!==5)return card18;
+ return '<div class="poster18">'+card18+'<button type="button" class="bookmark18" data-a="tags12:'+i+'" aria-label="'+esc(L('Edit lists for ','Изменить списки для ')+name(x))+'"></button></div>'
  }).join('')||L('No results. Try resetting filters.','Сбрось фильтры, чтобы увидеть больше.');
  if(rows.length>showN)$('grid').insertAdjacentHTML('beforeend',btn('moreGrid',L('Show more','Показать ещё'),'moreGrid'))
 }
@@ -2919,6 +2923,9 @@ card.insertAdjacentHTML('beforeend','<div class="keys13"><button type="button" c
   if(video)el.querySelector('.spotVideo').insertAdjacentHTML('beforeend','<div class="line13"><i></i></div>');
   if(!card.classList.contains('youtube13'))el.querySelector('.spotVideo').append(card.querySelector('.keys13'));
   bind13(i);
+  const plus18=card.querySelector('.plus13');
+  plus18.classList.add('bookmark18');
+  if(!card.classList.contains('youtube13'))card.querySelector('.spotVideo').append(plus18);
 // HIDDEN:   card.insertAdjacentHTML('beforeend',dots15(i));
  if(card.classList.contains('youtube13'))card.querySelector('.keys13').classList.add('yt16');
   const img=el.querySelector('.spotInfo img');if(img)img.onerror=()=>img.hidden=true;
@@ -4393,4 +4400,19 @@ body.hasDock14 #dock14 button:last-child svg{background:none;color:inherit;paddi
 #app .front .feature9 :is(#spotRail,.feed15) .spotCard .keys13 button.plus13:not(.toggle13){background:none;border:0;color:white;box-shadow:none;backdrop-filter:none;filter:none}
 #dialog .tags12 button.add12{background:none;box-shadow:none;color:white;border:none}
 @media(max-width:800px){body.hasDock14 #app .front .hub:not(:has(textarea)) .zone{height:clamp(126px,calc(50svh - 266px),204px)}}
+
+#app .poster18{position:relative;min-width:0;align-self:start}
+#app #grid .poster18>button:first-child{width:100%}
+#app #grid .poster18 button.bookmark18,#app .front .feature9 #spotRail .spotCard button.bookmark18.plus13:not(.toggle13){
+ position:absolute;inset:0 auto auto 0;display:grid;place-items:start;isolation:isolate;width:46px;height:52px;min-height:0;padding:0;margin:0;z-index:5;border:0;background:none;border-radius:0;box-shadow:none;color:white;cursor:pointer;filter:drop-shadow(0 2px 2px #0004);backdrop-filter:none}
+#app .bookmark18:before{content:'';position:absolute;top:0;left:0;width:38px;height:47px;clip-path:polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);background:linear-gradient(155deg,#15131bdb,#17152191);backdrop-filter:blur(4px);border-radius:11px 0 0;transition:background .15s}
+#app .bookmark18:after{content:'';position:absolute;top:10px;left:10px;width:18px;height:18px;background:linear-gradient(white,white) center/100% 2.5px no-repeat,linear-gradient(white,white) center/2.5px 100% no-repeat}
+#app .bookmark18 svg{display:none}
+#app .bookmark18:is(:hover,:focus-visible):before{background:#573c38e6}
+#app .bookmark18:active:before{background:#984632}
+#app .mode5 .bookmark18:before{width:31px;height:39px;border-radius:8px 0 0}
+#app .mode5 .bookmark18:after{left:8px;top:8px;width:15px;height:15px}
+body #app .front .feature9 #spotRail .spotCard.youtube13 .keys13.yt16{position:relative;align-self:start;height:52px}
+#app #spotRail .bookmark18:before{border-radius:0;background-color:#41343a}
+#app #spotRail .youtube13 .bookmark18:before{background:#56434c}
 </style></html>
