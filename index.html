@@ -1190,7 +1190,8 @@ function configure(){
  pop(L('Lists & settings','Списки и настройки'),'<p>'+L('Drag to reorder. Uncheck to hide.','Перетащи для сортировки. Сними галочку, чтобы скрыть.')+'</p><div id="sortShelves">'+prefs.order.filter(k=>k!=='mom').map(k=>'<div data-sort="'+k+'"><span class="grab">⠿</span><label><input type="checkbox" '+(prefs.hidden.includes(k)?'':'checked')+'> '+labels[k]+'</label><button data-move="-1">↑</button><button data-move="1">↓</button></div>').join('')+'</div><h3>'+L('Add new titles to','Куда добавлять новые')+'</h3><div class="row">'+Object.entries(status()).map(([k,t])=>'<label><input type="radio" name="dest" value="'+k+'" '+(prefs.target===k?'checked':'')+'> '+t+'</label>').join('')+'</div><p id="bad"></p><button id="savePrefs">'+L('Save','Сохранить')+'</button>');
 // HIDDEN:  tool.querySelector('header').insertAdjacentHTML('afterend','<div class="quick10">'+btn(ru?'en':'ru',L('Language　EN','Язык　RU'))+btn('videoSettings',L('Video','Видео'))+(PRIVATE?btn('demo',L('Try demo','Демо')):btn('sync',L('Sync','Синхронизация')))+'</div>');
  tool.querySelector('header').insertAdjacentHTML('afterend','<div id="tgStrip"><strong>'+L('Inbox','Входящие')+'</strong>'+sources8()+'</div><div class="quick10">'+btn(ru?'en':'ru',L('Language　EN','Язык　RU'))+btn('videoSettings',L('Video','Видео'))+(PRIVATE?btn('demo',L('Try demo','Демо')):btn('sync',L('Sync','Синхронизация')))+'</div>');
- tool.querySelector('header').insertAdjacentHTML('afterend','<div class="layout16" role="group" aria-label="'+L('Appearance','Оформление')+'">'+['CinemaTheatre','Spotify'].map((v,i)=>btn('layout15:'+i,v,'',music15===!!i)).join('')+'</div>');
+// HIDDEN:  tool.querySelector('header').insertAdjacentHTML('afterend','<div class="layout16" role="group" aria-label="'+L('Appearance','Оформление')+'">'+['CinemaTheatre','Spotify'].map((v,i)=>btn('layout15:'+i,v,'',music15===!!i)).join('')+'</div>');
+
 
  tool.insertAdjacentHTML('beforeend','<div class="row"><button id="backup">'+L('Export shelf choices','Выгрузить распределение')+'</button><button id="recover">'+L('Import choices','Загрузить распределение')+'</button><input id="transferFile" hidden type="file" accept=".json"></div>');
  $('backup').onclick=transfer;$('recover').onclick=()=>$('transferFile').click();$('transferFile').onchange=e=>recover(e.target.files[0]);
@@ -1440,8 +1441,10 @@ function edit12(i){
  };
  tool.addEventListener('close',()=>{
   if(!dirty)return;
-  const y=scrollY,top=$('dialog').scrollTop,open=$('dialog').open;
-  draw();scrollTo(0,y);
+// HIDDEN:   const y=scrollY,top=$('dialog').scrollTop,open=$('dialog').open;
+const y=page17().scrollY??page17().scrollTop,top=$('dialog').scrollTop,open=$('dialog').open;
+// HIDDEN:   draw();scrollTo(0,y);
+draw();page17().scrollTo(0,y);
   if(open){film(i);$('dialog').scrollTop=top}
  },{once:true})
 }
@@ -1571,8 +1574,11 @@ const count=()=>entries.filter(x=>m(x)?.status==='later').length;
 const later=()=>btn('later',status().later+' <b>'+count()+'</b>');
 // HIDDEN: const go=v=>{view=v;draw();scrollTo(0,0)};
 // HIDDEN: const go=v=>{if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
-const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
-let music15=localStorage.getItem('ct.layout')==='spotify';
+// HIDDEN: const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();scrollTo(0,0)};
+const go=v=>{if(['home','inbox','vkInbox8'].includes(v))batch8=null;if(!['vkReview','review'].includes(v))vkLine=-1;if(tgPost&&!['tgPanel','review','done'].includes(v))tgLeave();view=v;draw();page17().scrollTo(0,0)};
+function page17(){return document.body.classList.contains('hasDock14')?$('app'):window}
+// HIDDEN: let music15=localStorage.getItem('ct.layout')==='spotify';
+const music15=false;
 const viewKey16=()=>music15?'ct.spotify.view':'ct.cinema.view';
 const mode16=()=>load(viewKey16(),3);
 mode=mode16();
@@ -1619,7 +1625,8 @@ function draw(){
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<div id="tgStrip">'+sources8()+'</div>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
 // HIDDEN:  $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+(view==='home'?'<button id="switch15" data-a="layout15" aria-label="'+L('Switch layout','Сменить оформление')+'">'+(music15?'Spotify':'Cinema')+'</button>':'')+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
-$('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+// HIDDEN: $('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"') + '<div class="corner10">'+btn('config','','gear10').replace('<button','<button aria-label="'+L('Settings','Настройки')+'"')+'</div>';
+$('head').innerHTML=btn('home',marks()[identity],'brand').replace('<button','<button aria-label="CinemaTheatre"');
  $('onlyHer')?.remove();if(view==='home'&&forceFamily)$('head').insertAdjacentHTML('afterend','<div id="onlyHer">'+secondName()+' — '+L('Add here only','Только для неё')+' '+btn('cancelFamily',L('Cancel','Отмена'))+'</div>');else $('onlyHer')?.remove();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog})[view]();
 // HIDDEN:  $('screen').innerHTML=({home,review,done,later:organize,catalog,family})[view]();
@@ -2125,7 +2132,8 @@ const meta=x=>esc([duration(x),x.genres.map(genre).join(', ')].filter(Boolean).j
 // HIDDEN: const routePage=v=>['home','catalog','later','family'].includes(v);
 const routePage=v=>['home','catalog','later','family','vkInbox8','inbox'].includes(v);
 // HIDDEN: const routeState=()=>({ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
-const routeState=()=>({skin16:music15,ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
+// HIDDEN: const routeState=()=>({skin16:music15,ctPage:view,filters:{...filters},y:scrollY,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
+const routeState=()=>({skin16:music15,ctPage:view,filters:{...filters},y:page17().scrollY??page17().scrollTop,n:showN,mode,archive,personalFilter,pendingOnly,searchSecond});
 history.scrollRestoration='manual';
 function savePosition(){
  if(routePage(view))history.replaceState(routeState(),'',location.href);
@@ -2138,7 +2146,8 @@ function visit(v,opts={}){
  personalFilter='';pendingOnly=!!opts.pending;showN=48;view=v;
 // HIDDEN:  history.pushState({...routeState(),y:0},'',location.href);
 mode=music15&&filters.theme!=null?2:mode16();history.pushState({...routeState(),y:0},'',location.href);
- draw();scrollTo(0,0)
+// HIDDEN:  draw();scrollTo(0,0)
+draw();page17().scrollTo(0,0)
 }
 window.addEventListener('popstate',e=>{
  const state=e.state;
@@ -2149,7 +2158,8 @@ window.addEventListener('popstate',e=>{
 // HIDDEN:  vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.mode||3;archive=state.archive;forceFamily=false;
 vkLine=-1;batch8=null;view=state.ctPage;filters=state.filters||{};showN=state.n||48;mode=state.skin16===music15?state.mode||3:mode16();archive=state.archive;forceFamily=false;
  personalFilter=state.personalFilter||'';pendingOnly=!!state.pendingOnly;searchSecond=state.searchSecond||'';
- draw();scrollTo(0,state.y||0)
+// HIDDEN:  draw();scrollTo(0,state.y||0)
+draw();page17().scrollTo(0,state.y||0)
 });
 function themeHeader(i){
  const name=themes()[i][0];
@@ -2282,11 +2292,16 @@ document.onclick=async e=>{
  const [a,k,v]=b.dataset.a.split(':'),i=+k;
  switch(a){
 // HIDDEN:  case 'layout15':music15=!music15;localStorage.setItem('ct.layout',music15?'spotify':'cinema');draw();return;
-case 'layout15':{
- if(music15===!!i)return;
- const y=tool.scrollTop;
- music15=!!i;localStorage.setItem('ct.layout',music15?'spotify':'cinema');mode=mode16();draw();tool.querySelectorAll(".layout16 button").forEach((el,j)=>el.setAttribute("aria-pressed",String(j===i)));tool.scrollTop=y;return
-}
+// HIDDEN: case 'layout15':{
+
+// HIDDEN:  if(music15===!!i)return;
+
+// HIDDEN:  const y=tool.scrollTop;
+
+// HIDDEN:  music15=!!i;localStorage.setItem('ct.layout',music15?'spotify':'cinema');mode=mode16();draw();tool.querySelectorAll(".layout16 button").forEach((el,j)=>el.setAttribute("aria-pressed",String(j===i)));tool.scrollTop=y;return
+
+// HIDDEN: }
+
  case 'actions15':return actions15(i);
  case 'random15':{const a=themes()[filters.theme][1].filter(j=>m(entries[j]));if(a.length)film(a[Math.floor(Math.random()*a.length)]);return}
  case 'dock14':return navigate14(k);
@@ -3207,7 +3222,8 @@ function navigate14(k){
   $('q').focus();$('q').select();return
  }
  const next=k==='home'?'home':'catalog';
- if(next===view&&(next==='home'||!Object.keys(filters).length))scrollTo(0,0);else visit(next)
+// HIDDEN:  if(next===view&&(next==='home'||!Object.keys(filters).length))scrollTo(0,0);else visit(next)
+if(next===view&&(next==='home'||!Object.keys(filters).length))page17().scrollTo(0,0);else visit(next)
 }
 function tint14(host,x){
  if(!music15){host?.classList.remove('tinted14');return}
@@ -4263,8 +4279,8 @@ body #dialog .dialog-top .close,body #tools header [data-close],body #preview he
 #dock14{position:fixed;inset:auto 0 0;z-index:90;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px max(5px,calc((100vw - 600px)/2)) calc(5px + env(safe-area-inset-bottom));background:#131219f5;backdrop-filter:blur(19px);border-top:1px solid #ffffff13;box-shadow:0 -8px 26px #0b091233}
 #dock14 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:2px;background:none;border:0;color:#b8b4c3;font:600 clamp(10px,2.95vw,12px)/1.2 system-ui}
 #dock14 button[aria-current]{color:#ffb392}
-#dock14 button:last-child svg{background:#ffbb98;color:#21141a;border-radius:9px;padding:2px;box-sizing:content-box}
-body.hasDock14 #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+/* HIDDEN: #dock14 button:last-child svg{background:#ffbb98;color:#21141a;border-radius:9px;padding:2px;box-sizing:content-box} */
+/* HIDDEN: body.hasDock14 #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))} */
 body.hasDock14 #warn{bottom:calc(74px + env(safe-area-inset-bottom))}
 body.hasDock14:has(#draft:focus) #dock14,body.hasDock14:has(#q:focus) #dock14{display:none}
 #tools .add14{display:grid;gap:10px}
@@ -4350,7 +4366,7 @@ body.hasDock14 #dock14:not([hidden]){background:#17151ef5;backdrop-filter:blur(2
 body.hasDock14 #dock14 button{color:#b3acbc;font:500 clamp(10px,3vw,13px) system-ui;gap:2px;min-width:0}
 body.hasDock14 #dock14 button[aria-current]{color:#ffbe9e}
 body.hasDock14 #dock14 button[aria-current] svg{background:#ffba9920;padding:4px 15px;border-radius:18px;box-sizing:content-box}
-body.hasDock14 #dock14 button:last-child svg{padding:4px 10px;border-radius:14px}
+/* HIDDEN: body.hasDock14 #dock14 button:last-child svg{padding:4px 10px;border-radius:14px} */
 #app #tonight11 .hero.style0{height:clamp(195px,56cqw,410px);min-height:0;align-items:flex-end;background:linear-gradient(0deg,#090714ed,transparent 85%),var(--bg) center/cover}
 #app #tonight11 .hero.style0>img{display:none}
 #app #tonight11 .hero.style0 .titling{max-width:100%;width:100%;text-shadow:0 1px 6px black}
@@ -4365,7 +4381,16 @@ body #app .front .feature9 :is(#spotRail,.feed15) .spotCard.youtube13 .spotInfo{
 body #dialog .dialog-top .close{color:white;text-shadow:0 1px 6px #000;outline-offset:-5px}
 #app #tonight11 .hero.style1 .titling{margin-top:0}
 #app .row15 button.dots15{font-size:26px;color:#ffbe99}
-#app .front .feature9 :is(#spotRail,.feed15) .spotCard .keys13 button.plus13{color:#241b20;background:#ffbe99}
+/* HIDDEN: #app .front .feature9 :is(#spotRail,.feed15) .spotCard .keys13 button.plus13{color:#241b20;background:#ffbe99} */
 #app .front .feature9 :is(#spotRail,.feed15) .spotCard:not(.youtube13) .keys13{bottom:6px;gap:1px}
 #app .folders11:has(.secret11:only-child){grid-template-columns:1fr}
+
+body.hasDock14{display:flex;flex-direction:column;margin:0;padding:0;box-sizing:border-box;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.hasDock14 #app{flex:1 1 0;min-height:0;margin:0 auto;overflow:auto;overscroll-behavior-y:contain;padding-bottom:12px;scroll-padding-bottom:12px}
+body.hasDock14:has(dialog[open]) #app{overflow:hidden}
+body.hasDock14 #dock14:not([hidden]){position:relative;inset:auto;flex:none;box-shadow:none;background:#17151e}
+body.hasDock14 #dock14 button:last-child svg{background:none;color:inherit;padding:4px;width:24px;height:24px;box-shadow:none}
+#app .front .feature9 :is(#spotRail,.feed15) .spotCard .keys13 button.plus13:not(.toggle13){background:none;border:0;color:white;box-shadow:none;backdrop-filter:none;filter:none}
+#dialog .tags12 button.add12{background:none;box-shadow:none;color:white;border:none}
+@media(max-width:800px){body.hasDock14 #app .front .hub:not(:has(textarea)) .zone{height:clamp(126px,calc(50svh - 266px),204px)}}
 </style></html>
